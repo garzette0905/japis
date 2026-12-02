@@ -32,7 +32,7 @@ for (const p of ['/sww-pro/prompt-builder.html', '/sww-pro/user-manual.html', '/
    assert.equal(res.headers.get('content-type'), 'application/zip');
    const zip = Buffer.from(await res.arrayBuffer());
    assert.equal(zip.subarray(0, 4).toString('hex'), '504b0304');
-   for (const sheet of ['business', 'casual', 'work-reactions']) {
+   for (const sheet of ['business', 'casual', 'work-reactions', 'turnaround', 'angle-continuity', 'tool-scenes', 'independent-arms']) {
      assert.ok(zip.includes(`assets/infographic/gadget-${sheet}.png`));
    }
  }

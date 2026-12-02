@@ -307,7 +307,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
     </div>
     <div>
-      <h1>Samsung Word Writer Prompt Builder<span class="last-modified" id="lastModified">(최종수정일 26-11-25 23:19)</span></h1>
+      <h1>Samsung Word Writer Prompt Builder<span class="last-modified" id="lastModified">(최종수정일 26-12-01 15:11)</span></h1>
       <p class="subtitle">@samsung-word-writer-pro 스킬용 문서작성 프롬프트 작성 지원</p>
     </div>
     <div class="phrase-tools">
@@ -469,7 +469,7 @@
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           .txt 다운로드
         </button>
-        <a class="button ghost" id="skillZipLink" href="downloads/samsung-word-writer-pro-261125_2319.zip" download>Skill 다운로드(zip)</a>
+        <a class="button ghost" id="skillZipLink" href="downloads/samsung-word-writer-pro-261201_1511.zip" download>Skill 다운로드(zip)</a>
         <a class="button ghost" id="repositoryLink" href="https://github.com/garzette0905/samsung-word-writer-pro" target="_blank" rel="noopener" title="GitHub 저장소를 엽니다">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           GitHub 저장소 열기
@@ -723,10 +723,17 @@ const AUDIENCE_APPLY_CODES = ["01","02","04","05","10"];
 const GADGET_REFERENCE_PATHS = [
   "assets/infographic/gadget-business.png",
   "assets/infographic/gadget-casual.png",
-  "assets/infographic/gadget-work-reactions.png"
+  "assets/infographic/gadget-work-reactions.png",
+  "assets/infographic/gadget-turnaround.png",
+  "assets/infographic/gadget-angle-continuity.png",
+  "assets/infographic/gadget-tool-scenes.png",
+  "assets/infographic/gadget-independent-arms.png"
 ];
 const INFOGRAPHIC_TITLE_POLICY = "문서 제목의 핵심을 요약한 타이틀을 쓰고 타이틀에는 ‘형사 가제트’와 ‘가제트’를 넣지 않음. 필요할 때만 타이틀 바로 아래 한 줄 부제목에 ‘가제트’ 언급";
-const GADGET_APPEARANCE_POLICY = "얼굴 윤곽과 이목구비 비율, 검은 사각테 안경, 검은 원형 손목시계의 모양을 유지하고 항상 SDS 사원증을 착용. 만능팔은 검은 백팩, 은색 막대, 빨간 원형 관절의 구조·형태·비율·색상을 유지. 장면에 맞춰 복장, 표정, 자세, 도구, 흰 장갑을 낀 손의 모양과 동작을 변경 가능";
+const GADGET_APPEARANCE_POLICY = "얼굴 윤곽과 이목구비 비율, 검은 웨이브 머리, 검은 사각테 안경, 왼손의 검은 원형 시계를 유지하고 항상 SDS 사원증을 착용. 만능팔은 검은 백팩에 연결된 은색 막대와 빨간 원형 관절의 구조·색상을 유지. 장면에 맞춰 복장, 표정, 자세, 도구, 흰 장갑을 낀 손의 모양과 동작을 변경 가능";
+const GADGET_REFERENCE_SELECTION = "기본 외형과 정면·측면·후면 시트를 우선 참조하고 장면에 맞는 보조 시트를 추가. 참조 수가 제한되면 기본 외형과 필요한 보조 시트를 선택";
+const GADGET_CONTINUITY_POLICY = "같은 장면에서는 복장·시선·시계 위치·백팩 연결부와 도구를 쥔 만능팔을 이어 그리고, 자세나 시점을 바꿀 때 캐릭터 기준 좌우를 유지. 사원증은 가슴이 보이는 구도에서 읽히게 배치";
+const GADGET_TOOL_POLICY = "장면마다 핵심 메시지에 맞는 기기 하나를 만능팔로 움직여 설명하고, 도구가 닿는 대상과 그 결과를 보여줌. 백팩 만능팔과 가제트 본인의 두 팔을 독립적으로 움직일 수 있으며, 함께 쓸 때 두 맨손과 백팩에서 나온 흰 장갑의 역할을 구분";
 const GADGET_AUDIENCE = "장면에 따라 직장 상사, 친구, 동료, 후배, 아이들 등 일반 청중이 등장할 수 있으며 청중에 맞춰 말투와 비유를 선택";
 
 
@@ -1032,9 +1039,11 @@ function generatePrompt() {
       character: "SDS IT 기획자 형사 가제트", character_reference_paths: GADGET_REFERENCE_PATHS,
       title_policy: INFOGRAPHIC_TITLE_POLICY,
       character_appearance_policy: GADGET_APPEARANCE_POLICY,
+      reference_selection: GADGET_REFERENCE_SELECTION,
+      continuity_policy: GADGET_CONTINUITY_POLICY,
       character_personality: "기기를 좋아하고 새로운 것에 호기심이 많으며 허당끼가 있지만 동료·친구를 아끼는 따뜻한 성격",
       explanation_audience: GADGET_AUDIENCE,
-      gadget_policy: "장면마다 핵심 메시지에 맞는 기기 하나를 불러와 쉬운 비유로 설명",
+      gadget_policy: GADGET_TOOL_POLICY,
       visual_style: "단순한 만화 캐릭터, 깨끗한 선화, 간결한 배경, 과도한 부품·장식 금지",
       reference_policy: "bundled_png", format: "comic", panels: "4~6",
       source_scope: "entire_body", data_policy: "source_data_table_with_interpretation",
@@ -1153,9 +1162,10 @@ function generatePrompt() {
 
   if (includeInfographic) {
     typeSpecific.push(`- 인포그래픽 타이틀·부제목 기준 — ${INFOGRAPHIC_TITLE_POLICY}.`);
-    typeSpecific.push(`- SDS IT 기획자 형사 가제트의 번들 PNG 3장을 확인하고 생성 도구에 이미지 참조로 전달해주세요. 첫 번째 PNG를 기본 외형 기준으로 사용하고, 로컬 파일을 열 수 없는 환경에서는 동일한 첨부 PNG를 사용해주세요. ${GADGET_APPEARANCE_POLICY}.\n${GADGET_REFERENCE_PATHS.map(file => `  - ${file}`).join("\n")}`);
+    typeSpecific.push(`- SDS IT 기획자 형사 가제트의 번들 PNG를 생성 도구에 이미지 참조로 전달해주세요. ${GADGET_REFERENCE_SELECTION}. 로컬 파일을 열 수 없는 환경에서는 선택한 PNG의 첨부본을 사용해주세요. ${GADGET_APPEARANCE_POLICY}.\n${GADGET_REFERENCE_PATHS.map(file => `  - ${file}`).join("\n")}`);
+    typeSpecific.push(`- 컷 연결과 도구 동작 — ${GADGET_CONTINUITY_POLICY}. ${GADGET_TOOL_POLICY}.`);
     typeSpecific.push(`- 청중 기준 — ${GADGET_AUDIENCE}.`);
-    typeSpecific.push("- 09_(별첨) 1페이지 인포그래픽 : `references/infographic.md`를 먼저 읽고 전체 본문의 모든 핵심 주제·수치·결론을 형사 가제트가 쉽게 설명하는 단순하고 읽기 쉬운 4~6컷 만화로 요약해주세요. 기기를 좋아하고 새로운 것에 호기심이 많으며 허당끼가 있지만 동료·친구를 아끼는 따뜻한 성격을 반영해주세요. 장면마다 핵심 메시지에 맞는 기기 하나를 불러와 쉬운 비유로 설명하게 해주세요. 가벼운 조작 실수는 바로잡되 핵심 사실을 흐리지 말고, 배경·부품·장식은 간결하게 그려주세요. 기기는 만화적 비유이며 실제 제품 기능이나 원문 사실로 단정하지 마세요. 이미지 생성 도구로 일관된 캐릭터와 선명한 한글을 구현하고 원문 데이터가 있으면 단위·기간을 보존한 간단한 표와 한 줄 해석을 넣어주세요. 수치·인과관계를 창작하지 마세요.");
+    typeSpecific.push("- 09_(별첨) 1페이지 인포그래픽 : `references/infographic.md`를 먼저 읽고 전체 본문의 모든 핵심 주제·수치·결론을 형사 가제트가 쉽게 설명하는 단순하고 읽기 쉬운 4~6컷 만화로 요약해주세요. 기기를 좋아하고 새로운 것에 호기심이 많으며 허당끼가 있지만 동료·친구를 아끼는 따뜻한 성격을 반영해주세요. 가벼운 조작 실수는 바로잡되 핵심 사실을 흐리지 말고, 배경·부품·장식은 간결하게 그려주세요. 기기는 만화적 비유이며 실제 제품 기능이나 원문 사실로 단정하지 마세요. 이미지 생성 도구로 일관된 캐릭터와 선명한 한글을 구현하고 원문 데이터가 있으면 단위·기간을 보존한 간단한 표와 한 줄 해석을 넣어주세요. 수치·인과관계를 창작하지 마세요.");
     typeSpecific.push("- 인포그래픽은 반드시 별첨1 한 페이지입니다. 다른 별첨은 별첨2부터 배치합니다. 09만 단독 선택하면 본문·목차·날짜·맺음말 없이 별첨1 한 페이지만 만들고 content JSON에 mode: 'infographic', image: {path: '...'}를 지정합니다. 추가 선택이면 appendices 첫 항목에 같은 mode·image를 넣습니다. 07·08과 함께 골라도 기존 고정 구조는 유지하고 인포그래픽이 별첨1을 차지합니다.");
     typeSpecific.push("- 만화 안에서는 친근한 설명체·짧은 말풍선을 사용하며 삼성형 명사형 어미·14pt 본문·이동글틀 최소 3개·일반 도식 규칙은 적용하지 않습니다. 생성 후 실제 렌더에서 한 페이지, 한글·표 숫자 가독성, 잘림·겹침과 본문 대비 누락·왜곡을 확인하고 수정해주세요. 06 오탈자·문서비교를 함께 선택한 경우 원본 수정 제한은 유지하며 요약본은 별도 별첨으로만 추가합니다. CEO 현안보고도 09를 명시적으로 선택했으면 전용 생성기에 infographicAppendix를 전달해 별첨1을 추가합니다.");
   }
