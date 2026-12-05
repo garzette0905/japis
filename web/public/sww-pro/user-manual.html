@@ -67,7 +67,6 @@
     border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; white-space: nowrap;
   }
 
-
   /* ===== Header ===== */
   header.topbar { background: var(--background); border-bottom: 1px solid var(--border); }
   .topbar-inner {
@@ -83,7 +82,13 @@
   .topbar .badge { margin-bottom: 8px; }
   .topbar h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin-bottom: 6px; }
   .topbar p { font-size: 16px; color: var(--muted-foreground); max-width: 820px; }
-
+  .template-link { display: inline-flex; margin-top: 12px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--foreground); font-weight: 600; text-decoration: none; }
+  .template-link:hover { background: var(--accent); }
+  .diagram-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 12px; margin: 12px 0 20px; }
+  .diagram-gallery figure { min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-card); }
+  .diagram-gallery img { display: block; width: 100%; height: auto; background: #f8fafc; }
+  .diagram-gallery figcaption { display: grid; gap: 3px; padding: 9px 10px; font-size: 13px; }
+  .diagram-gallery figcaption span { color: var(--muted-foreground); }
 
   /* Badge */
   .badge {
@@ -97,13 +102,11 @@
     font-size: 13px; font-weight: 500; letter-spacing: .02em; margin-bottom: 12px;
   }
 
-
   /* ===== Layout ===== */
   .layout {
     display: flex; max-width: 1280px; margin: 0 auto; gap: 24px;
     padding: 24px 24px 64px; align-items: flex-start;
   }
-
 
   /* ===== Sidebar (shadcn Sidebar) ===== */
   nav.sidebar {
@@ -139,7 +142,6 @@
   }
   nav button.nav-item.active .num { background: var(--primary); color: var(--primary-foreground); }
 
-
   /* ===== Content (Card panels) ===== */
   main { flex: 1; min-width: 0; }
   section.panel {
@@ -152,7 +154,6 @@
   section.panel.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-
   section.panel h2 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; margin-bottom: 6px; }
   section.panel .subtitle { font-size: 16px; color: var(--muted-foreground); margin-bottom: 24px; }
   section.panel h3 {
@@ -163,7 +164,6 @@
   section.panel ul, section.panel ol { font-size: 16px; margin: 0 0 16px 24px; }
   section.panel li { margin-bottom: 8px; }
   section.panel li::marker { color: var(--muted-foreground); }
-
 
   /* ===== Alert ===== */
   .alert {
@@ -178,7 +178,6 @@
   .alert-tip { background: oklch(0.555 0.163 48.998 / .08); border-color: oklch(0.555 0.163 48.998 / .25); }
   .alert-tip > svg.icon { color: var(--primary); }
   .alert-tip .alert-body > b:first-child { color: var(--primary); margin-right: 4px; }
-
 
   /* ===== Code block (prompt) ===== */
   .prompt-wrap {
@@ -216,18 +215,6 @@
     color: var(--foreground);
   }
 
-
-  /* ===== Table (shadcn) ===== */
-  .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-card); margin: 12px 0 20px; }
-  table.table { width: 100%; border-collapse: collapse; font-size: 15px; caption-side: bottom; }
-  .table th, .table td { padding: 12px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
-  .table thead th { height: 44px; color: var(--muted-foreground); font-weight: 500; font-size: 14px; background: var(--background); }
-  .table tbody tr:last-child td { border-bottom: 0; }
-  .table tbody tr:hover td { background: oklch(0.97 0 0 / .6); }
-  .table .num-col { text-align: center; white-space: nowrap; width: 110px; }
-  .table td code { font-size: 14px; }
-
-
   /* ===== Flow steps (4 small cards) ===== */
   .flow {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 20px;
@@ -240,7 +227,6 @@
     display: block; color: var(--primary); margin-bottom: 8px; font-size: 16px; font-weight: 600; letter-spacing: -.01em;
   }
   @media (max-width: 1100px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
 
   /* ===== Footer nav (outline buttons) ===== */
   .panel-footer {
@@ -259,7 +245,6 @@
   .panel-footer button:disabled { opacity: .45; cursor: default; box-shadow: none; }
   .panel-footer button:disabled:hover { background: var(--background); }
 
-
   /* ===== Roadmap cards ===== */
   .roadmap-item {
     display: flex; gap: 16px; align-items: flex-start;
@@ -275,9 +260,7 @@
   .roadmap-item b { display: block; margin-bottom: 4px; font-size: 17px; font-weight: 600; }
   .roadmap-item span { font-size: 15px; color: var(--muted-foreground); line-height: 1.6; }
 
-
   .mark-yellow { background: var(--highlight); padding: 0 4px; border-radius: 3px; }
-
 
   @media (max-width: 860px) {
     .layout { flex-direction: column; }
@@ -290,7 +273,6 @@
 </head>
 <body>
 
-
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand-mark" aria-hidden="true"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></div>
@@ -299,15 +281,13 @@
       <h1>Samsung Word Writer Pro 사용 설명서</h1>
       <p>기사·메모·이미지 등 원시 자료를 삼성 보고서 스타일의 Word(.docx) 문서로 자동 변환해주는 SKILL입니다.
          처음 사용하시는 분도 아래 10가지 기능을 순서대로 따라 하면 바로 활용할 수 있습니다.</p>
+      <a class="template-link" href="prompt-builder.html">Prompt Template으로 이동</a>
     </div>
   </div>
 </header>
 
-
 <div class="layout">
 
-
-  <!-- ===================== 사이드바 ===================== -->
   <nav class="sidebar" aria-label="주요 기능">
     <div class="nav-title">주요 기능</div>
     <button class="nav-item active" data-target="p1"><span class="num">1</span>SKILL이란 무엇인가요?</button>
@@ -322,45 +302,35 @@
     <button class="nav-item" data-target="p9"><span class="num">10</span>향후 개발 예정 기능</button>
   </nav>
 
-
-  <!-- ===================== 본문 ===================== -->
   <main>
 
-
-    <!-- 1. SKILL 정의 -->
     <section class="panel active" id="p1">
       <span class="step-label">STEP 1</span>
       <h2>SKILL이란 무엇인가요?</h2>
       <p class="subtitle">SKILL의 일반적인 정의와 이 SKILL이 하는 일을 소개합니다.</p>
-
 
       <h3>SKILL의 정의</h3>
       <p><b>SKILL(스킬)</b>은 AI(ChatGPT, Claude 등)에게 <b>특정 작업을 정해진 방식·품질로 수행하는 방법을 가르쳐 놓은 "지침 패키지"</b>입니다.
       작업 절차, 문서 서식 규칙, 예제, 필요한 스크립트 등을 하나로 묶어 두고, 사용자가 스킬 이름을 호출하면
       AI가 그 지침에 따라 일관된 결과물을 만들어 냅니다.</p>
 
-
       <div class="alert"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="alert-body">
         쉽게 말해, 매번 긴 지시문을 반복해서 입력하는 대신 <b>"이 스킬대로 해줘"</b> 한 마디로
         전문가 수준의 작업 매뉴얼을 AI에게 통째로 전달하는 것입니다.
       </div></div>
 
-
       <h3>Samsung Word Writer Pro는 어떤 SKILL인가요?</h3>
       <p>기사 링크, 회의 메모, 이미지 등 어떤 형태의 원시 자료든 입력하면 <b>삼성 보고서 스타일이 적용된 Word(.docx) 문서</b>를 자동으로 생성·수정해 주는 스킬입니다.</p>
       <ul>
-        <li><b>11가지 문서 유형 지원</b> : ① 언론기사·기술/제품개요 ② 시장동향·산업분석 ③ 주간 보고 ④ 현안 보고 ⑤ 개별 사업전략 ⑥ 기존 문서 수정(업데이트·오탈자·문서비교) ⑦ 기업개요 ⑧ CEO Profile ⑨ (별첨) 1페이지 인포그래픽 ⑩ 전사 레벨 전략 ⑪ 지참자료·색인<br>※ ③ 주간 보고 옆 <b>CEO 현안보고</b> 체크박스를 켜면 팀장→CEO 1페이지 주간 업무현안 전용 양식(보고 주차·조직명·보고자·연간 주요업무·주간 업무 스토리 입력, 빈 항목은 'To Be Determined')으로 작성되고 보고 목적이 경영진 보고로 고정됩니다.<br>※ ⑦·⑧·⑨·⑪은 나머지 유형과 <b>중복 선택</b>이 가능합니다 (예: 시장동향 보고서 + 기업개요 별첨). ⑦·⑧·⑨는 주 유형 체크를 해제하고 <b>단독 선택</b>하면 각 유형의 단독 문서로도 만들 수 있습니다. ⑨만 선택하면 별첨1 한 페이지만 생성합니다. ⑩ 전사 레벨 전략과 ⑪ 지참자료·색인은 보완중 유형이라 현재 Prompt Builder 화면에서 선택이 비활성 상태이며, 채팅으로 요청하면 작성됩니다.</li>
         <li><b>09_(별첨) 1페이지 인포그래픽</b> : SDS IT 기획자 형사 가제트가 전체 본문을 장면에 맞는 청중에게 쉽게 설명하는 단순하고 읽기 쉬운 4~6컷 만화 요약본입니다. 기기를 좋아하고 새로운 것에 호기심이 많으며, 허당끼가 있지만 동료·친구를 아끼는 따뜻한 캐릭터입니다. 장면마다 핵심 메시지에 맞는 기기 하나를 불러와 쉬운 비유로 설명합니다. 가벼운 조작 실수는 바로잡고, 배경·부품·장식은 간결하게 그립니다. 기기는 설명을 돕는 만화적 비유입니다. 핵심 주제·수치·결론을 한 페이지에 담고, 원문 데이터가 있으면 단위·기간을 보존한 간단한 표와 한 줄 해석을 넣습니다. 데이터가 없으면 숫자나 표를 임의로 만들지 않습니다.<br><b>추가 선택</b> : 주 유형과 09를 함께 체크하면 본문 다음 <b>별첨1</b>에 요약 만화가 들어갑니다. 07 기업개요·08 CEO Profile 등 다른 별첨은 별첨2부터 배치됩니다.<br><b>단독 선택</b> : 09를 체크한 뒤 주 유형 체크를 해제하면 첨부·입력 전체를 요약한 별첨1 한 페이지만 작성합니다. 07·08·09끼리도 함께 고를 수 있으며, 07→08→09 순서로 본 문서 유형이 정해지고 인포그래픽은 별첨1로 유지됩니다.<br><b>입력 예시</b> : “첨부 보고서 전체를 형사 가제트가 설명하는 만화로 요약해주세요. 장면에 맞는 기기를 불러와 선배·동료에게 매출 비교표와 수치의 의미를 쉽게 설명해주세요. 따뜻하고 살짝 허당인 성격을 살리고 그림은 간결하게 해주세요.” <br><b>타이틀과 부제목</b>은 문서 제목을 바탕으로 정합니다. 타이틀에는 ‘형사 가제트’나 ‘가제트’를 넣지 않고 문서 제목의 핵심을 요약합니다. 캐릭터 소개가 필요하면 타이틀 바로 아래 한 줄 부제목에 ‘가제트’를 쓸 수 있습니다.
         <br><b>캐릭터 외형</b>은 스킬과 배포 ZIP의 <code>assets/infographic/</code>에 있는 PNG 7장을 참고합니다. 기본 외형에 정면·측면·후면 시트를 우선 적용하고, 필요한 동작과 표정 시트를 추가합니다. 얼굴·안경·왼손 시계·백팩 만능팔의 구조를 유지하고 항상 SDS 사원증을 착용합니다. 복장은 장면에 맞게 고르고, 같은 장면의 연속 컷에서는 복장과 도구를 쥔 팔을 이어 그립니다. 가제트는 자기 양손으로 태블릿을 조작하면서 흰 장갑을 낀 백팩 만능팔로 표의 차이를 짚을 수 있습니다.
-        <br><b>청중</b>은 장면에 따라 직장 상사, 친구, 동료, 후배, 아이들 등으로 정할 수 있습니다. 실제 제작에는 이미지 생성 도구가 필요하며, 완성 후 타이틀·캐릭터 외형·한 페이지 여부와 한글·표 수치·잘림을 확인합니다.</li>
+        <li><b>11가지 문서 메뉴</b> : ① 언론기사·기술/제품개요 ② 시장동향·산업분석 ③ 주간 보고 ④ 현안 보고 ⑤ 개별 사업전략 ⑥ 기존 문서 수정(업데이트·오탈자·문서비교) ⑦ 기업개요 ⑧ CEO Profile ⑨ (베타) (별첨) 1페이지 인포그래픽 ⑩ 전사 레벨 전략 ⑪ 지참자료·색인<br>※ ③ 주간 보고 옆 <b>CEO 현안보고</b> 체크박스를 켜면 팀장→CEO 1페이지 주간 업무현안 전용 양식(보고 주차·조직명·보고자·연간 주요업무·주간 업무 스토리 입력, 빈 항목은 'To Be Determined')으로 작성되고 보고 목적이 경영진 보고로 고정됩니다.<br>※ ⑦·⑧·⑨는 나머지 유형과 <b>중복 선택</b>이 가능합니다 (예: 시장동향 보고서 + 기업개요 별첨). ⑦·⑧·⑨는 주 유형 체크를 해제하고 <b>단독 선택</b>하면 기업개요·CEO Profile·인포그래픽 단독 문서로도 만들 수 있습니다. ⑩ 전사 레벨 전략과 ⑪ 지참자료·색인은 보완중 유형이라 현재 Prompt Builder 화면에서 선택이 비활성 상태이며, 채팅으로 요청하면 작성됩니다.</li>
         <li><b>기존 문서 수정(⑥)</b> : 작업 방식에 따라 세 가지 — <b>업데이트</b>: 기존에 쓰던 보고서를 <b>"표준문서"</b>로 올리면 그 <b>제목과 상위 목차(1./2. 또는 □)는 그대로 두고</b>, 새로 첨부한 참고자료 데이터로 하위 내용만 다시 채워 줍니다 (예: 월별 실적보고 — 전월 보고서 양식에 이번 달 실적 반영). <b>오탈자만 수정</b>: 내용·서식은 그대로 두고 오탈자만 고쳐 노란 하이라이트. <b>문서비교</b>: Word 파일 2개(이전·최신)를 비교해 <b>최신 버전 파일에 바뀐 부분만 노란 하이라이트</b>로 표시합니다 — Word 2개가 없으면 비교하지 않고 알려주며, 바뀐 내용이 전체의 20% 이상이면 "많이 바뀌어 비교가 어렵다"고 알리고 멈춥니다. 모두 <b>문서 첨부가 필수</b>인 유형입니다</li>
         <li><b>삼성 보고서 서식 자동 적용</b> : 밑줄 강조, 파랑 9pt 주석(* ), 이동글틀(용어 설명 박스), 표 서식, 페이지 맞춤 등</li>
         <li><b>신규 생성뿐 아니라 기존 문서의 수정·검수</b>(오탈자 교정, 두 버전 비교, 지침 준수 여부 점검)도 가능</li>
       </ul>
 
-
       <div class="alert alert-tip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><div class="alert-body"><b>TIP</b> "이동글틀"이란 본문 중 어려운 용어·약어를 별도 박스로 풀어 설명하는 삼성 보고서 특유의 구성 요소입니다. 프롬프트에 "이동글틀 추가"라고 쓰면 자동으로 만들어 줍니다.</div></div>
-
 
       <div class="panel-footer">
         <button disabled>← 이전</button>
@@ -368,13 +338,10 @@
       </div>
     </section>
 
-
-    <!-- 2. 접속 방법 -->
     <section class="panel" id="p2">
       <span class="step-label">STEP 2</span>
       <h2>SKILL 접속 방법</h2>
       <p class="subtitle">ChatGPT, Claude, Antigravity, AI Pro 환경에서 사용할 수 있습니다. 호출·설치 방식만 조금 다릅니다.</p>
-
 
       <h3>1) ChatGPT에서 사용하기</h3>
       <ol>
@@ -387,7 +354,6 @@
         <pre class="prompt">@samsung-word-writer-pro 스킬을 활용해서 아래 기사 내용을 정리해주세요.</pre>
       </div>
 
-
       <h3>2) Claude에서 사용하기</h3>
       <ol>
         <li>Claude(claude.ai 또는 Claude Code)에 접속하여 로그인합니다.</li>
@@ -399,7 +365,6 @@
         <pre class="prompt">/samsung-word-writer-pro 스킬을 활용해서 아래 기사 내용을 정리해주세요.</pre>
       </div>
 
-
       <h3>3) AI Pro에서 사용하기</h3>
       <ol>
         <li>AI Pro에 접속해서 로그인합니다. <b>(VS Code에서 AI Pro Extension 접속)</b></li>
@@ -408,21 +373,18 @@
       </ol>
       <div class="prompt-wrap">
         <div class="prompt-head"><span class="prompt-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>AI Pro 설치 Prompt</span><button class="copy-btn">복사</button></div>
-        <pre class="prompt">GitHub에서 samsung-word-writer-pro 스킬을 내 PC의 AI Pro skills 폴더에 설치해주세요.
+        <pre class="prompt">사내 GitHub에서 samsung-word-writer-pro 스킬을 내 PC의 AI Pro skills 폴더에 설치해주세요.
 
-
-- 저장소: https://github.com/garzette0905/samsung-word-writer-pro
+- 저장소: https://code.sdsdev.co.kr/garzette/samsung-word-writer-pro
 - 설치 위치: C:\Users\&lt;내사용자명&gt;\.aipro\skills\samsung-word-writer-pro
 - 방식: git clone으로 해당 위치에 직접 내려받기 (파일 복사 방식은 사용하지 말 것)
 - 설치 후 새 세션에서 Skill이 자동 로드됨을 안내할 것</pre>
       </div>
 
-
       <div class="alert"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="alert-body">
         <b>정리</b> — ChatGPT에서는 <b>@스킬이름</b>, Claude에서는 <b>/스킬이름</b>으로 호출하고, AI Pro에서는 위 <b>설치 Prompt</b>로 git clone 설치 후 <b>새 세션</b>에서 자동 로드됩니다.
         호출·설치 방식만 다를 뿐, 이후 프롬프트 작성 요령과 결과물은 동일합니다.
       </div></div>
-
 
       <div class="panel-footer">
         <button onclick="goTo('p1')">← 이전</button>
@@ -430,13 +392,10 @@
       </div>
     </section>
 
-
-    <!-- 3. 문서 생성 Demo -->
     <section class="panel" id="p3">
       <span class="step-label">STEP 3 · DEMO ①</span>
       <h2>문서 생성 Demo — 기사 하나로 보고서 만들기</h2>
       <p class="subtitle">뉴스 기사 URL 하나를 주고, 원하는 목차와 별첨까지 지정하여 완성형 Word 보고서를 만드는 대표 예제입니다.</p>
-
 
       <h3>이 예제에서 배울 수 있는 것</h3>
       <ul>
@@ -445,13 +404,11 @@
         <li>비교 <b>표</b>, 용어 설명용 <b>이동글틀</b>, <b>별첨</b>(기업개요·CEO 프로필)까지 한 번에 요청</li>
       </ul>
 
-
       <div class="prompt-wrap">
         <div class="prompt-head"><span class="prompt-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>프롬프트 예제 (Claude는 첫 줄의 @를 /로 변경)</span><button class="copy-btn">복사</button></div>
         <pre class="prompt">@samsung-word-writer-pro 스킬을 활용해서 아래 기사 내용을 정리해주세요.
 https://www.digitaltoday.co.kr/news/articleView.html?idxno=666470
 word 파일로 만들어주세요.
-
 
 목차는 아래 내용을 참고해주세요.
   - 기사내용 요약
@@ -461,20 +418,16 @@ word 파일로 만들어주세요.
   - Claude와 ChatGPT Finance 서비스의 장단점 비교 (표)
   - 향후 SDS 대응방안 제시
 
-
 * 어려운 용어/약어나 추가 설명이 필요한 부분은 이동글틀을 추가하여 작성
 * 별첨1 핵심 협력사인 Plaid사 기업개요를 만들어주세요.
   별첨2 Plaid사 CEO 프로필을 만들어주세요</pre>
       </div>
 
-
       <h3>실행 결과</h3>
       <p>지정한 목차 순서대로 구성된 삼성 보고서 스타일의 <b>.docx 파일</b>이 생성됩니다.
       비교 항목은 표로, 어려운 용어는 이동글틀로, 별첨은 기업개요·CEO Profile 전용 서식으로 자동 작성됩니다.</p>
 
-
       <div class="alert alert-tip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><div class="alert-body"><b>TIP</b> 목차를 지정하지 않으면 스킬이 문서 유형에 맞는 표준 목차를 알아서 구성합니다. 다만 위 예제처럼 목차를 직접 지정하면 보고 목적에 꼭 맞는 문서를 얻을 수 있습니다.</div></div>
-
 
       <div class="panel-footer">
         <button onclick="goTo('p2')">← 이전</button>
@@ -482,13 +435,10 @@ word 파일로 만들어주세요.
       </div>
     </section>
 
-
-    <!-- 4. 오탈자 수정 Demo -->
     <section class="panel" id="p4">
       <span class="step-label">STEP 4 · DEMO ②</span>
       <h2>문서 수정 Demo — 오탈자 찾아 고치기</h2>
       <p class="subtitle">이미 작성된 Word 문서를 첨부하면, 서식은 그대로 유지한 채 오탈자만 찾아 수정해 줍니다.</p>
-
 
       <h3>사용 방법</h3>
       <ol>
@@ -501,11 +451,9 @@ word 파일로 만들어주세요.
         <div class="prompt-head"><span class="prompt-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>프롬프트 예제 (Claude는 첫 줄의 @를 /로 변경)</span><button class="copy-btn">복사</button></div>
         <pre class="prompt">@samsung-word-writer-pro 스킬을 활용해서 첨부 문서를 수정해서 새로운 문서 생성해주세요
 
-
 문서내 다른 스타일은 그대로 유지하고, 문서와 이동글틀에 포함된 오탈자만 찾아주세요.
 오탈자가 있으면 수정하고, 노란색 하이라이트로 표시를 해주세요.</pre>
       </div>
-
 
       <h3>실행 결과</h3>
       <ul>
@@ -514,9 +462,7 @@ word 파일로 만들어주세요.
         <li>원본은 건드리지 않고 <b>새로운 문서 파일</b>로 생성됩니다.</li>
       </ul>
 
-
       <div class="alert alert-tip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><div class="alert-body"><b>TIP</b> 하이라이트 색상이나 표시 방식(예: 빨간 글씨, 메모 추가)도 프롬프트에서 원하는 대로 지정할 수 있습니다.</div></div>
-
 
       <div class="panel-footer">
         <button onclick="goTo('p3')">← 이전</button>
@@ -524,13 +470,10 @@ word 파일로 만들어주세요.
       </div>
     </section>
 
-
-    <!-- 5. 문서 점수 Demo -->
     <section class="panel" id="p5">
       <span class="step-label">STEP 5 · DEMO ③</span>
       <h2>문서 수정 Demo — 지침 기반 개선 및 문서 점수 제공</h2>
       <p class="subtitle">기존 문서를 SKILL의 작성 지침에 맞게 전면 개선하고, 문서 품질에 대한 평가(점수)를 받아볼 수 있습니다.</p>
-
 
       <h3>사용 방법</h3>
       <ol>
@@ -538,15 +481,12 @@ word 파일로 만들어주세요.
         <li>아래 프롬프트를 함께 입력하여 실행합니다.</li>
       </ol>
 
-
       <div class="prompt-wrap">
         <div class="prompt-head"><span class="prompt-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>프롬프트 예제 (Claude는 첫 줄의 @를 /로 변경)</span><button class="copy-btn">복사</button></div>
         <pre class="prompt">@samsung-word-writer-pro 스킬을 활용해서 첨부 문서를 수정해서 새로운 문서 생성해주세요
 
-
 첨부된 기존 문서를 SKILL의 지침에 맞게 수정해주세요. 용어가 어려운 약어나 단어는 이동글틀을 추가해주세요.</pre>
       </div>
-
 
       <h3>실행 결과</h3>
       <ul>
@@ -555,9 +495,7 @@ word 파일로 만들어주세요.
         <li>수정 전후 문서가 지침을 얼마나 충족하는지 <b>문서 점수와 개선 포인트</b>를 함께 제공받을 수 있습니다.</li>
       </ul>
 
-
       <div class="alert alert-tip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><div class="alert-body"><b>TIP</b> "수정 전/후 점수를 비교해서 알려줘"라고 덧붙이면, 어떤 항목이 몇 점에서 몇 점으로 개선됐는지 리포트 형태로 확인할 수 있습니다.</div></div>
-
 
       <div class="panel-footer">
         <button onclick="goTo('p4')">← 이전</button>
@@ -565,13 +503,10 @@ word 파일로 만들어주세요.
       </div>
     </section>
 
-
-    <!-- 6. 사진 → 문서 -->
     <section class="panel" id="p6">
       <span class="step-label">STEP 6 · 기타 기능 ①</span>
       <h2>사진에서 글자를 읽어와 문서 만들기</h2>
       <p class="subtitle">화이트보드 사진, 문서 캡처, 스캔 이미지 등 사진 속 텍스트를 추출하여 Word 문서로 변환합니다.</p>
-
 
       <h3>사용 방법</h3>
       <ol>
@@ -579,19 +514,15 @@ word 파일로 만들어주세요.
         <li>아래 프롬프트를 함께 입력하여 실행합니다.</li>
       </ol>
 
-
       <div class="prompt-wrap">
         <div class="prompt-head"><span class="prompt-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>프롬프트 예제 (Claude는 첫 줄의 @를 /로 변경)</span><button class="copy-btn">복사</button></div>
         <pre class="prompt">@samsung-word-writer-pro
 
-
 첨부 이미지 파일들을 참고하고 이 스킬의 지침문을 반영해서 word 파일로 만들어주세요.
 파일 시간을 고려해서 순서대로 똑같이 word 파일로 만들어주세요.
 
-
 사진에 있는 글자들을 추출해서 이 스킬의 지침문에 맞추어 문서를 만들어주세요</pre>
       </div>
-
 
       <h3>실행 결과</h3>
       <ul>
@@ -600,9 +531,7 @@ word 파일로 만들어주세요.
         <li>추출된 내용에 삼성 보고서 서식이 적용된 Word 파일이 생성됩니다.</li>
       </ul>
 
-
       <div class="alert alert-tip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><div class="alert-body"><b>TIP</b> 회의 후 화이트보드를 촬영해 올리면 회의 내용이 정리된 보고서 초안을 바로 받을 수 있습니다. 글자가 선명하게 나온 사진일수록 인식 정확도가 높습니다.</div></div>
-
 
       <div class="panel-footer">
         <button onclick="goTo('p5')">← 이전</button>
@@ -610,19 +539,15 @@ word 파일로 만들어주세요.
       </div>
     </section>
 
-
-    <!-- 7. 사용법 질문 -->
     <section class="panel" id="p7">
       <span class="step-label">STEP 7 · 기타 기능 ②</span>
       <h2>사용법을 모를 때 — 스킬에게 직접 물어보기</h2>
       <p class="subtitle">무엇을 어떻게 요청해야 할지 모르겠다면, 스킬에게 사용법을 직접 물어보세요.</p>
 
-
       <div class="prompt-wrap">
         <div class="prompt-head"><span class="prompt-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>프롬프트 예제 (Claude는 @를 /로 변경)</span><button class="copy-btn">복사</button></div>
         <pre class="prompt">@samsung-word-writer-pro 스킬 어떻게 사용해?</pre>
       </div>
-
 
       <h3>실행 결과</h3>
       <ul>
@@ -631,11 +556,9 @@ word 파일로 만들어주세요.
         <li>대화형으로 질문에 답하며 <b>맞춤 프롬프트를 함께 만들어 주기도</b> 합니다. (대화형 Prompt Builder 모드)</li>
       </ul>
 
-
       <div class="alert"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="alert-body">
         이 기능 덕분에 <b>설명서를 다 외울 필요가 없습니다.</b> 막힐 때마다 "어떻게 사용해?", "주간보고는 어떻게 만들어?"처럼 편하게 물어보면 됩니다.
       </div></div>
-
 
       <div class="panel-footer">
         <button onclick="goTo('p6')">← 이전</button>
@@ -643,42 +566,41 @@ word 파일로 만들어주세요.
       </div>
     </section>
 
-    <!-- 8. Prompt Builder -->
     <section class="panel" id="p8">
       <span class="step-label">STEP 8</span>
       <h2>Prompt Builder 홈페이지 활용하기</h2>
       <p class="subtitle">프롬프트를 어떻게 써야 할지 막막할 때, 클릭 몇 번으로 완성된 프롬프트를 만들어 주는 도우미 화면입니다.</p>
 
-
       <div class="alert"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="alert-body">
-        <b>GitHub 저장소</b> : <a href="https://github.com/garzette0905/samsung-word-writer-pro" target="_blank">https://github.com/garzette0905/samsung-word-writer-pro</a><br>
-        ※ GitHub 저장소는 소스 페이지입니다. 빌더 실행 화면은 SKILL에 포함된 <b>assets/prompt-builder.html</b> 파일입니다.
+        <b>접속 URL</b> : <a href="prompt-builder.html" target="_blank">Prompt Builder 열기</a><br>
+        ※ 이 화면은 현재 SKILL 안에 포함된 <b>prompt builder.html</b> 파일과 동일합니다.
       </div></div>
-
 
       <h3>사용 방법 (4단계)</h3>
       <div class="flow">
-        <div class="fstep"><b>① 문서 유형 선택</b>11가지 문서 유형(기사 정리, 시장동향, 주간보고, 기존 문서 수정, 기업개요 등) 중 만들고 싶은 유형을 고릅니다. ⑦ 기업개요·⑧ CEO Profile·⑨ 인포그래픽·⑪ 지참자료는 다른 유형과 함께 <b>중복 선택</b>할 수 있고, ⑦·⑧·⑨는 주 유형 체크를 해제하고 <b>단독 선택</b>하면 각 유형의 단독 문서로 작성됩니다.</div>
+        <div class="fstep"><b>① 문서 유형 선택</b>11가지 문서 메뉴(기사 정리, 시장동향, 주간보고, 기존 문서 수정, 기업개요 등) 중 만들고 싶은 유형을 고릅니다. ⑦ 기업개요·⑧ CEO Profile·⑨ 인포그래픽은 다른 유형과 함께 <b>중복 선택</b>할 수 있고, ⑦·⑧·⑨는 주 유형 체크를 해제하고 <b>단독 선택</b>하면 기업개요·CEO Profile·인포그래픽 단독 문서로 작성됩니다.</div>
         <div class="fstep"><b>② 옵션 입력</b>Prompt 입력(최우선 반영)과 보고서내 도식 포함을 먼저 정하고, <b>'더보기'</b>를 누르면 문서 타이틀, 보고 목적, 작업 방식, 첨부파일 종류, 문서 수정사항 표시, 첫장 목차 페이지 설정, Word 파일 저장경로가 펼쳐집니다.</div>
         <div class="fstep"><b>③ 프롬프트 자동 생성</b>선택한 내용이 반영된 완성형 프롬프트가 화면에 자동으로 만들어집니다.</div>
-        <div class="fstep"><b>④ 열기 → 확인 → 전송</b>"ChatGPT 열기"(Web/App) 또는 "Claude 열기"(Web/App) 버튼을 누르면 해당 서비스의 새 대화가 열리고 입력창에 프롬프트가 <b>자동으로 채워집니다</b>(Web·App 공통, 클립보드에도 예비 복사). 채워진 프롬프트를 확인한 뒤 첨부가 있으면 올리고 전송합니다. 입력창이 비어 있거나 Web에서 '414 URI Too Long' 오류(사내 프록시의 긴 URL 차단)가 나면 새 대화를 열고 클립보드의 프롬프트를 <b>붙여 넣기(Ctrl+V)</b>합니다. 프롬프트에는 <b>결과물 메일 발송 요청</b>(Word 생성·검증 후 garzette.kim@samsung.com 으로 첨부 발송, 메일 제목 = 첨부 파일 제목(확장명 제외), 첨부 불가 시 저장소 링크, 발송 불가·실패 시 안내)이 항상 포함됩니다. (Codex·Claude Code·AI Pro·Antigravity는 "Prompt복사(Claude Code, AI Pro, Antigravity)" / "Prompt복사(Codex)" 후 붙여넣기) 소스와 배포 정보는 버튼 목록 마지막의 <b>"GitHub 저장소 열기"</b>에서 확인합니다.</div>
+        <div class="fstep"><b>④ 열기 → 확인 → 전송</b>"ChatGPT 열기"(Web/App) 또는 "Claude 열기"(Web/App) 버튼을 누르면 해당 서비스의 새 대화가 열리고 입력창에 프롬프트가 <b>자동으로 채워집니다</b>(Web·App 공통, 클립보드에도 예비 복사). 채워진 프롬프트를 확인한 뒤 첨부가 있으면 올리고 전송합니다. 입력창이 비어 있거나 Web에서 '414 URI Too Long' 오류(사내 프록시의 긴 URL 차단)가 나면 새 대화를 열고 클립보드의 프롬프트를 <b>붙여 넣기(Ctrl+V)</b>합니다. Gemini 사용자는 <b>"Gemini Prompt Builder로 이동"</b>으로 Gemini 전용 빌더를 엽니다.</div>
+        <div class="fstep"><b>⑤ 결과물 메일 발송</b>생성된 프롬프트는 Word 파일 검증 후 <strong>garzette.kim@samsung.com</strong>으로 첨부 발송을 요청합니다. 메일 제목에는 확장명을 뺀 파일명을 사용합니다. 첨부가 어려우면 열 수 있는 저장소 링크를 보내고, 메일 기능이 없거나 발송에 실패하면 대화에서 결과를 안내합니다.</div>
       </div>
-
 
       <div class="alert"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="alert-body">
         <b>보고 목적(독자)을 고르면 문서 깊이가 달라집니다</b> — 기본값은 <b>실무 검토</b>입니다.
         <ul>
           <li><b>경영진 보고 (임원·결재용)</b> : 한 단계 더 깊게, □ 섹션 3~5개·1페이지 원칙. 핵심 요지를 앞에 두고 리스크·대응 → 실행 권고 → 최종 판단 한 줄로 마무리하며, 기업개요·CEO·상세표는 전부 별첨으로 뺍니다.</li>
           <li><b>팀장 보고 (관리자)</b> : 유형 기본 깊이 유지, □ 섹션 5~7개, 현황 → 이슈 → 대응 균형 배치, 별첨 1~2개.</li>
-          <li><b>실무 검토 (상세 내용 포함)</b> : 해석을 최소화하고 사실·맥락을 앞에 배치합니다. □ 섹션은 7개 이상도 허용합니다. 본문 한 페이지에 <code>-</code> 핵심 항목 바로 아래 근거·사례·조건·절차를 설명하는 <code>·</code> 항목 2~3개를 목표로 배치합니다. 근거가 부족하면 실제로 설명할 수 있는 항목만 넣고, 상세표·원문 발췌 별첨과 이동글틀 용어 정의도 활용합니다.</li>
+          <li><b>실무 검토 (상세 내용 포함)</b>는 적용 범위·작업 순서·확인 기준을 설명합니다. 본문 한 페이지에 근거·사례·조건을 담은 · 하위 항목을 2~3개 포함하고, 상세표와 원문 발췌는 별첨에 배치합니다.</li>
         </ul>
-        ※ 이 보정은 ①·②·④·⑤·⑩ 유형에만 적용됩니다. ③ 주간보고, ⑥ 기존 문서 수정, ⑦ 기업개요, ⑧ CEO Profile, ⑨ 인포그래픽, ⑪ 지참자료는 유형 고유 규칙이 우선합니다.
-        어느 보고 목적을 골라도 <b>이동글틀은 페이지당 최소 3개</b> 유지됩니다.
+        ※ 이 보정은 ①·②·④·⑤·⑩ 유형에만 적용됩니다. ③ 주간보고, ⑥ 기존 문서 수정, ⑦ 기업개요, ⑧ CEO Profile, ⑨ 인포그래픽, ⑪ 지참자료에는 각 메뉴의 규칙을 적용합니다.
+        어느 보고 목적을 골라도 <b>이동글틀은 꼭 필요한 자리에만</b> 붙습니다.
       </div></div>
 
-
+      <h3>09 (베타) (별첨) 1페이지 인포그래픽</h3>
+      <p>문서 종류에서 09번을 체크하면 SDS IT 기획자 형사 가제트가 보고서의 핵심 판단, 주요 수치와 비교를 4~6컷 만화로 설명합니다. 필요한 차트와 표에 원문의 단위·기간·출처를 표시합니다. 가로 2008px·세로 2600px 이상의 세로형 PNG를 <b>별첨1</b>에 한 페이지로 넣고, 기존 별첨은 2번부터 유지합니다.</p>
+      <p>직장 상사, 친구, 동료, 후배, 아이들 등 장면에 맞는 청중에게 알맞은 말투와 비유를 사용합니다.</p>
+      <p>09번은 보고서 전체의 요약입니다. 본문에 Word 편집 가능 도식이 필요하면 <b>보고서내 도식포함</b>을 별도로 선택하세요.</p>
       <div class="alert alert-tip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><div class="alert-body"><b>TIP</b> 이 화면에서 프롬프트를 만들어 보면서 "좋은 프롬프트의 구조"(문서 유형 + 자료 + 목차 + 추가 요청)를 자연스럽게 익힐 수 있습니다. 익숙해지면 STEP 3~7의 예제처럼 직접 작성해도 됩니다.</div></div>
-
 
       <div class="alert"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="alert-body">
         <b>⑥ 기존 문서 수정을 고르면</b> — <b>'더보기'가 천천히 펼쳐진 뒤 작업 방식 목록이 이어서 열립니다.</b> 첫 항목은 <b>'문서 작업 선택'</b>이며, <b>문서 수정/보완(업데이트, 목차유지) / 오탈자만 수정 / 문서비교</b> 중 하나를 고르면 "Prompt 입력"란에 그에 맞는 안내 문구가 자동으로 채워집니다
@@ -688,7 +610,6 @@ word 파일로 만들어주세요.
         Prompt Builder는 파일을 ChatGPT·Claude로 전달하지 못하므로, 프롬프트 카드의 <b>'문서 업로드 필요'</b> 안내에 표시된 문서 수만큼 <b>ChatGPT·Claude 입력창에서 직접 업로드</b>한 뒤 전송해주세요. 문서비교는 바뀐 내용이 전체의 20% 이상이면 "많이 바뀌어 비교가 어렵다"고 알리고 멈춥니다.
       </div></div>
 
-
       <div class="panel-footer">
         <button onclick="goTo('p7')">← 이전</button>
         <button onclick="goTo('p10')">다음: 보고서 도식 템플릿 →</button>
@@ -696,59 +617,109 @@ word 파일로 만들어주세요.
     </section>
 
 
-
-
-    <!-- 10. 도식 템플릿 -->
     <section class="panel" id="p10">
       <span class="step-label">STEP 9</span>
       <h2>보고서 도식(Diagram) 템플릿 13종</h2>
       <p class="subtitle">보고서 본문에 Word에서 직접 편집할 수 있는 네이티브 도형·화살표 도식을 넣을 수 있습니다. 아래 13가지 템플릿 중 내용 구조에 맞는 형태로 그려집니다.</p>
 
-
       <h3>도식을 넣는 방법</h3>
       <ul>
-        <li><b>Prompt Builder에서</b> : "Prompt 입력" 오른쪽의 <b>"보고서내 도식포함"</b>을 체크하면 도식 포함 지시가 프롬프트에 자동으로 추가됩니다.</li>
+        <li><b>Prompt Builder에서</b> "보고서내 도식포함"을 체크하면 보고서 내용에 맞는 도식 1~2개를 고르는 지시가 추가됩니다. 도식 유형을 직접 정하려면 체크박스 오른쪽의 <b>사용예제</b>를 눌러 1~13번 중 하나 이상을 선택하고 <b>적용</b>을 누르세요. 적용한 도식은 각각 한 개씩 본문에 배치하도록 Prompt 입력과 생성된 프롬프트의 맨 끝에 추가됩니다.</li>
+        <li>도식 안의 글꼴은 맑은 고딕입니다. 줄 끝 한두 글자만 밀리면 보고서 본문과 같이 자간을 먼저 조정합니다. 긴 문구는 먼저 두 줄로 맞추고, 공간이 더 필요하면 도형 안에서 글틀을 넓힙니다. 그래도 부족한 문구만 글자 크기를 줄입니다. Word에서 도형과 글틀을 각각 편집할 수 있습니다.</li>
         <li><b>채팅에서 직접 요청</b> : 프롬프트에 <b>"… 구조를 도식으로 넣어주세요"</b>처럼 한 줄 덧붙이면 됩니다. 템플릿 이름(예: hub_spoke, timeline)을 직접 지정해도 되고, 지정하지 않으면 내용에 맞는 템플릿을 스킬이 고릅니다.</li>
         <li>생성된 도식은 그림이 아니라 <b>Word 네이티브 도형</b>이므로, 문서에서 글자·색·위치를 바로 수정할 수 있습니다.</li>
       </ul>
-
 
       <div class="prompt-wrap">
         <div class="prompt-head"><span class="prompt-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>프롬프트 예제 (Claude는 첫 줄의 @를 /로 변경)</span><button class="copy-btn">복사</button></div>
         <pre class="prompt">@samsung-word-writer-pro 스킬을 활용해서 첨부 자료를 정리해주세요.
 
-
 추진 절차는 좌→우 단계 흐름 도식으로, 플랫폼 참여자 구조는 hub_spoke 도식으로 넣어주세요.</pre>
       </div>
 
-
-      <h3>템플릿 목록</h3>
-      <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr><th>템플릿</th><th>용도</th><th class="num-col">노드 수</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>horizontal_flow</code></td><td>좌→우 단계 흐름(절차·프로세스)</td><td class="num-col">2~5</td></tr>
-            <tr><td><code>vertical_flow</code></td><td>위→아래 단계 흐름</td><td class="num-col">2~5</td></tr>
-            <tr><td><code>chevron_flow</code></td><td>화살표형 밸류체인</td><td class="num-col">3~6</td></tr>
-            <tr><td><code>2x2_cycle</code></td><td>4단계 순환(PDCA 등)</td><td class="num-col">4</td></tr>
-            <tr><td><code>cycle</code></td><td>원형 순환(3~6단계)</td><td class="num-col">3~6</td></tr>
-            <tr><td><code>comparison</code></td><td>좌우 비교(As-Is/To-Be)</td><td class="num-col">2</td></tr>
-            <tr><td><code>hub_spoke</code></td><td>중심-주변 구조(플랫폼·생태계)</td><td class="num-col">1+3~6</td></tr>
-            <tr><td><code>hierarchy</code></td><td>조직도·분류 트리(1단→2~5개)</td><td class="num-col">1+2~5</td></tr>
-            <tr><td><code>layers</code></td><td>계층 구조(아키텍처 스택)</td><td class="num-col">2~6</td></tr>
-            <tr><td><code>matrix_2x2</code></td><td>2×2 매트릭스(우선순위·포지셔닝)</td><td class="num-col">4</td></tr>
-            <tr><td><code>timeline</code></td><td>일정·마일스톤 타임라인</td><td class="num-col">3~6</td></tr>
-            <tr><td><code>funnel</code></td><td>퍼널(단계별 축소)</td><td class="num-col">3~5</td></tr>
-            <tr><td><code>pyramid</code></td><td>피라미드(계층·비중)</td><td class="num-col">3~5</td></tr>
-          </tbody>
-        </table>
+      <h3>템플릿 미리보기</h3>
+      <div class="diagram-gallery">
+        <figure>
+          <a href="diagram-previews/horizontal_flow.png" target="_blank" rel="noopener" aria-label="horizontal_flow 도식 크게 보기">
+            <img src="diagram-previews/horizontal_flow.png" alt="좌→우 단계 흐름(절차·프로세스) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>horizontal_flow</code><span>좌→우 단계 흐름(절차·프로세스) · 노드 2~5</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/vertical_flow.png" target="_blank" rel="noopener" aria-label="vertical_flow 도식 크게 보기">
+            <img src="diagram-previews/vertical_flow.png" alt="위→아래 단계 흐름 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>vertical_flow</code><span>위→아래 단계 흐름 · 노드 2~5</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/chevron_flow.png" target="_blank" rel="noopener" aria-label="chevron_flow 도식 크게 보기">
+            <img src="diagram-previews/chevron_flow.png" alt="화살표형 밸류체인 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>chevron_flow</code><span>화살표형 밸류체인 · 노드 3~6</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/2x2_cycle.png" target="_blank" rel="noopener" aria-label="2x2_cycle 도식 크게 보기">
+            <img src="diagram-previews/2x2_cycle.png" alt="4단계 순환(PDCA 등) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>2x2_cycle</code><span>4단계 순환(PDCA 등) · 노드 4</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/cycle.png" target="_blank" rel="noopener" aria-label="cycle 도식 크게 보기">
+            <img src="diagram-previews/cycle.png" alt="원형 순환(3~6단계) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>cycle</code><span>원형 순환(3~6단계) · 노드 3~6</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/comparison.png" target="_blank" rel="noopener" aria-label="comparison 도식 크게 보기">
+            <img src="diagram-previews/comparison.png" alt="좌우 비교(As-Is/To-Be) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>comparison</code><span>좌우 비교(As-Is/To-Be) · 노드 2</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/hub_spoke.png" target="_blank" rel="noopener" aria-label="hub_spoke 도식 크게 보기">
+            <img src="diagram-previews/hub_spoke.png" alt="중심-주변 구조(플랫폼·생태계) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>hub_spoke</code><span>중심-주변 구조(플랫폼·생태계) · 노드 1+3~6</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/hierarchy.png" target="_blank" rel="noopener" aria-label="hierarchy 도식 크게 보기">
+            <img src="diagram-previews/hierarchy.png" alt="조직도·분류 트리(1단→2~5개) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>hierarchy</code><span>조직도·분류 트리(1단→2~5개) · 노드 1+2~5</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/layers.png" target="_blank" rel="noopener" aria-label="layers 도식 크게 보기">
+            <img src="diagram-previews/layers.png" alt="계층 구조(아키텍처 스택) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>layers</code><span>계층 구조(아키텍처 스택) · 노드 2~6</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/matrix_2x2.png" target="_blank" rel="noopener" aria-label="matrix_2x2 도식 크게 보기">
+            <img src="diagram-previews/matrix_2x2.png" alt="2×2 매트릭스(우선순위·포지셔닝) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>matrix_2x2</code><span>2×2 매트릭스(우선순위·포지셔닝) · 노드 4</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/timeline.png" target="_blank" rel="noopener" aria-label="timeline 도식 크게 보기">
+            <img src="diagram-previews/timeline.png" alt="일정·마일스톤 타임라인 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>timeline</code><span>일정·마일스톤 타임라인 · 노드 3~6</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/funnel.png" target="_blank" rel="noopener" aria-label="funnel 도식 크게 보기">
+            <img src="diagram-previews/funnel.png" alt="퍼널(단계별 축소) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>funnel</code><span>퍼널(단계별 축소) · 노드 3~5</span></figcaption>
+        </figure>
+        <figure>
+          <a href="diagram-previews/pyramid.png" target="_blank" rel="noopener" aria-label="pyramid 도식 크게 보기">
+            <img src="diagram-previews/pyramid.png" alt="피라미드(계층·비중) 예시" width="520" height="300" loading="lazy">
+          </a>
+          <figcaption><code>pyramid</code><span>피라미드(계층·비중) · 노드 3~5</span></figcaption>
+        </figure>
       </div>
 
-
-      <div class="alert alert-tip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><div class="alert-body"><b>TIP</b> 노드 제목 6자 이내, 항목 10자 이내로 쓰면 어떤 AI 서비스에서도 글자가 잘리지 않고 균일하게 그려집니다. 글자가 길면 생성기가 자동으로 글자 크기를 줄이고 경고를 출력합니다.</div></div>
-
+      <div class="alert alert-tip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.1 2.1h4.8c.1-.9.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><div class="alert-body"><b>TIP</b> 노드 제목과 항목은 내용에 필요한 길이로 작성하세요. 짧은 문구는 한눈에 읽기 좋고, 긴 문구와 여러 항목은 생성기가 실제 도형 크기에 맞춰 배치합니다.</div></div>
 
       <div class="panel-footer">
         <button onclick="goTo('p8')">← 이전</button>
@@ -756,13 +727,10 @@ word 파일로 만들어주세요.
       </div>
     </section>
 
-
-    <!-- 9. 향후 기능 -->
     <section class="panel" id="p9">
       <span class="step-label">STEP 10 · ROADMAP</span>
       <h2>향후 개발 예정 기능</h2>
       <p class="subtitle">아래 기능들이 순차적으로 추가될 예정입니다. 사용 중 필요한 기능이나 개선 아이디어가 있다면 담당자에게 의견을 보내주세요.</p>
-
 
       <div class="roadmap-item">
         <div class="roadmap-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg></div>
@@ -772,7 +740,6 @@ word 파일로 만들어주세요.
         </div>
       </div>
 
-
       <div class="roadmap-item">
         <div class="roadmap-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
         <div>
@@ -780,7 +747,6 @@ word 파일로 만들어주세요.
           <span>동일한 내용을 임원 보고용(핵심 요약 중심), 실무자 공유용(상세 설명 중심) 등 독자 수준에 맞게 난이도와 상세도를 조절해 생성하는 기능을 고도화할 예정입니다.</span>
         </div>
       </div>
-
 
       <div class="roadmap-item">
         <div class="roadmap-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
@@ -790,22 +756,18 @@ word 파일로 만들어주세요.
         </div>
       </div>
 
-
       <div class="panel-footer">
         <button onclick="goTo('p10')">← 이전</button>
         <button onclick="goTo('p1')">처음으로 ↺</button>
       </div>
     </section>
 
-
   </main>
 </div>
-
 
 <script>
   const navItems = document.querySelectorAll('.nav-item');
   const panels = document.querySelectorAll('.panel');
-
 
   function goTo(id) {
     panels.forEach(p => p.classList.toggle('active', p.id === id));
@@ -813,9 +775,7 @@ word 파일로 만들어주세요.
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-
   navItems.forEach(btn => btn.addEventListener('click', () => goTo(btn.dataset.target)));
-
 
   document.querySelectorAll('.copy-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -828,7 +788,6 @@ word 파일로 만들어주세요.
     });
   });
 </script>
-
 
 </body>
 </html>
