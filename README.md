@@ -44,6 +44,7 @@ SWW Pro 원본 `43fbc32`(2026-12-05)의 도식 사용예제 13종, 가제트 인
 | `docs/` | 기획 노트 |
 | `tools/make-icons.py` | 앱 아이콘 png 를 `favicon.svg` 와 같은 좌표로 굽는 스크립트 |
 | `tools/samsung-health-import.mjs` | 삼성헬스 내보내기 폴더를 명령줄에서 D1 로 올린다(화면의 '가져오기'와 같은 셈) |
+| `tools/unzip-samsung-health.ps1` | privacy.samsung.com 에서 받은 AES 암호 zip 을 `cloud`·`health`·`analytics` 폴더로 푼다 |
 | `wrangler.toml` | Cloudflare 설정 (D1·KV·크론·도메인) |
 
 ## 이 포털이 지키는 세 가지
@@ -550,14 +551,27 @@ HTML 칸에서 나올 때 적은 것을 **한 번 씻어서** 편집칸에 옮�
 
 ### 기록을 새로 넣는 법
 
-삼성헬스는 바깥에서 부를 수 있는 창구가 없어서, 폰에서 내보낸 CSV 폴더가 유일한
-출구입니다.
+삼성헬스는 바깥에서 부를 수 있는 창구가 없어서, Google Takeout 처럼
+**privacy.samsung.com 에서 신청해 PC로 받는 개인정보 zip**이 유일한 출구입니다.
 
-1. 폰 **삼성헬스 → ⋮ → 설정 → 개인 데이터 다운로드**.
-   `내 파일 › 다운로드 › Samsung Health › samsunghealth_<id>_<시각>` 폴더가 생깁니다.
-2. 그 폴더를 PC의 한 곳(예: 이 저장소의 `Samsung Health/` — **git 에 올라가지 않게
-   `.gitignore` 에 넣어 두었습니다**)으로 옮깁니다. 옛 내보내기는 지우지 않아도 됩니다.
-3. 둘 중 하나로 올립니다.
+1. PC 브라우저에서 [privacy.samsung.com](https://privacy.samsung.com) 에 삼성 계정으로 로그인 →
+   **내 데이터 다운로드**를 신청합니다. 서비스는 **삼성 클라우드**와 **삼성 헬스**를 고릅니다 —
+   걸음·수면·심박 같은 기록은 `samsungcloud_<id>_<날짜>_access.zip` 에 들어 있습니다
+   (`samsunghealth_…` 은 계정·소셜 정보뿐, `SamsungHealthAnalytics_…` 는 앱 사용 기록입니다).
+2. 준비 메일이 오면 다시 들어가 zip을 받고, 다운로드 창의 **'파일 비밀번호 보내기'**로
+   신청 건마다 비밀번호를 받습니다. 받은 zip은 날짜 폴더(예: 이 저장소의
+   `Samsung Health/261206/` — **git 에 올라가지 않게 `.gitignore` 에 넣어 두었습니다**)에 모읍니다.
+3. zip은 **AES-256 암호**라 탐색기의 '압축 풀기'로는 열리지 않습니다. 비밀번호를 직접 넣어 풉니다.
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\unzip-samsung-health.ps1
+   ```
+
+   가장 최근 날짜 폴더의 zip을 `cloud` · `health` · `analytics` 폴더로 풉니다(비밀번호는 Windows
+   `tar` 가 직접 묻습니다). 표마다 `Sleep/Sleep.csv` 처럼 폴더가 하나씩이고, 세부 측정 JSON 은
+   칸 안에 들어 있으며, 시각은 그곳 시각(분 단위)입니다. 파서가 옛 생김새로 맞춰 읽습니다.
+   예전 폰 '개인 데이터 다운로드' 폴더(`com.samsung.….csv`)도 그대로 읽히니 지우지 않아도 됩니다.
+4. 둘 중 하나로 올립니다.
    - **화면에서** — 헬스정보 → 삼성헬스 → **가져오기 → 폴더 지정**. 크롬·엣지는 고른 폴더를
      기억해서, 다음부터는 **'Samsung Health' 다시 읽기** 한 번이면 됩니다. 폴더 안에서
      가장 최근 내보내기를 표마다 알아서 고르고, 서버에 있는 마지막 날의 일주일 전부터만
@@ -571,7 +585,10 @@ migrations/018). 같은 날·같은 항목은 새 값이 이기므로 겹쳐 올
 
 삼성헬스 상세 가져오기는 `web/public/shealth-extra.js`를 브라우저·CLI에서 공통 사용합니다.
 수면 단계(각성·얕은 잠·깊은 잠·REM 시간/비율), 코골이, 수면 잠복기·주기·회복 점수,
-운동 거리·페이스·평균 심박·VO₂ max, AGEs, 카페인·식사·영양·HbA1c를 추가로 읽습니다.
+운동 거리·페이스·평균 심박·VO₂ max, AGEs, 카페인·식사·영양·HbA1c, 총 소모·휴식 대사 칼로리,
+낮잠 시간을 추가로 읽습니다. 새 zip 은 예전 폴더에서 빠져 있던 심박·혈중 산소 세부 측정까지
+담고 있어 그 시간별 상세가 채워집니다. 새 zip 의 수면 단계·코골이 시각은 분 단위라 초 단위였던
+예전 값과 하루 1~2분 다를 수 있습니다.
 수면 단계는 `sleep_id`로 수면에 연결하여 깬 날에 붙이고, 겹치는 구간은 한 번만 셉니다.
 JSON 첨부 중 CSV가 참조하는 HRV(SDNN·RMSSD)·심박·산소·피부 온도만 읽어
 측정 시간으로 가중 평균합니다. 중첩 시간창은 최근 시작 구간을 선택하고,

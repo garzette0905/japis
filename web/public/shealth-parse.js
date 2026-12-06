@@ -41,17 +41,66 @@ export const DATASETS = [
   'com.samsung.shealth.stress',
   'com.samsung.health.weight',
   'com.samsung.health.water_intake',
+  'com.samsung.shealth.calories_burned.details',
+  'com.samsung.shealth.vitality.nap_data',
 ];
 
 /**
- * 파일 이름 → { dataset, stamp }. 내보낼 때마다 이름 끝의 시각(14자리)이 바뀐다.
- *   com.samsung.shealth.sleep.20260920144050.csv
+ * 2026-12 부터의 내보내기(privacy.samsung.com → samsungcloud_<id>_<날짜>_access.zip)는
+ * 표마다 **사람이 읽는 이름의 폴더**에 담겨 온다(예: Sleep/Sleep.csv). 옛 이름과 짝을 짓는다.
+ * 짝은 두 내보내기의 datauuid 가 겹치는 것으로 확인했다. 삼성 쪽 오타(Shelath 등)도 그대로 둔다.
+ */
+export const V2_NAMES = {
+  'Sleep Stage': 'com.samsung.health.sleep_stage',
+  'Sleep Snoring': 'com.samsung.shealth.sleep_snoring',
+  'Health Advanced Glycation Endproduct': 'com.samsung.health.advanced_glycation_endproduct',
+  'Health HRV': 'com.samsung.health.hrv',
+  'Caffeine Intake': 'com.samsung.health.caffeine_intake',
+  'Food Intake': 'com.samsung.health.food_intake',
+  'Nutrition': 'com.samsung.health.nutrition',
+  'Glycated Hemoglobin (HbA1c)': 'com.samsung.health.hba1c',
+  'Health Sleep Apnea': 'com.samsung.health.sleep_apnea',
+  'Stand Day Summary': 'com.samsung.shealth.stand_day_summary',
+  'Daily Step Count Trend': 'com.samsung.shealth.step_daily_trend',
+  'Pedometer Day Summary': 'com.samsung.shealth.tracker.pedometer_day_summary',
+  'Activity Day Summary': 'com.samsung.shealth.activity.day_summary',
+  'Shealth Tracker Floors Day Summary': 'com.samsung.shealth.tracker.floors_day_summary',
+  'Exercise': 'com.samsung.shealth.exercise',
+  'Sleep': 'com.samsung.shealth.sleep',
+  'Heart Rate': 'com.samsung.shealth.tracker.heart_rate',
+  'Health Vitality Score': 'com.samsung.shealth.vitality_score',
+  'Oxygen Saturation (SpO2)': 'com.samsung.shealth.tracker.oxygen_saturation',
+  'Health Respiratory Rate': 'com.samsung.health.respiratory_rate',
+  'Samsung Health Skin Temperature': 'com.samsung.health.skin_temperature',
+  'Stress Internal Data': 'com.samsung.shealth.stress',
+  'Weight': 'com.samsung.health.weight',
+  'Water Intake': 'com.samsung.health.water_intake',
+  'Calories Burned': 'com.samsung.shealth.calories_burned.details',
+  'Shealth Vitality Nap Data': 'com.samsung.shealth.vitality.nap_data',
+};
+
+/** 세부 측정(JSON)을 칸 안에 그대로 품은 표. 나머지 표의 긴 칸은 읽을 때 버린다(slimCsv). */
+export const LONG_FIELD_DATASETS = new Set([
+  'com.samsung.health.hrv', 'com.samsung.shealth.tracker.heart_rate',
+  'com.samsung.shealth.tracker.oxygen_saturation', 'com.samsung.health.skin_temperature',
+]);
+
+/** 밀리초 → 'YYYYMMDDHHMMSS'(UTC). 새 내보내기는 이름에 시각이 없어 파일 수정 시각으로 견준다. */
+const stampOf = (ms) => (Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString().replace(/\D/g, '').slice(0, 14) : '00000000000000');
+
+/**
+ * 파일 이름 → { dataset, stamp }. 둘 중 하나의 생김새다.
+ *   옛  com.samsung.shealth.sleep.20260920144050.csv   (이름 끝 14자리가 내보낸 시각)
+ *   새  Sleep.csv                                       (시각은 파일 수정 시각 mtimeMs 로)
  * '.raw.' 가 붙은 표(원시 측정값)는 받지 않는다 — 같은 값을 두 번 센다.
  */
-export function datasetOf(fileName) {
-  const m = /^(com\.samsung\.[\w.]+?)\.(\d{14})\.csv$/.exec(String(fileName || ''));
-  if (!m || !DATASETS.includes(m[1])) return null;
-  return { dataset: m[1], stamp: m[2] };
+export function datasetOf(fileName, mtimeMs) {
+  const name = String(fileName || '');
+  const m = /^(com\.samsung\.[\w.]+?)\.(\d{14})\.csv$/.exec(name);
+  if (m) return DATASETS.includes(m[1]) ? { dataset: m[1], stamp: m[2] } : null;
+  const v2 = /^(.+)\.csv$/i.exec(name);
+  const dataset = v2 && Object.hasOwn(V2_NAMES, v2[1]) ? V2_NAMES[v2[1]] : null;
+  return dataset ? { dataset, stamp: stampOf(mtimeMs) } : null;
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -78,14 +127,82 @@ function splitLine(line) {
   return out;
 }
 
+const quoteField = (s) => (/[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+
+/**
+ * 글자 조각(스트림) → CSV 글자. keepLong 이 아니면 2천 자가 넘는 칸을 비운다.
+ * 새 내보내기는 운동·걸음 표의 칸 안에 초 단위 JSON 을 통째로 담아 한 파일이 300MB 를
+ * 넘는다. 화면이 쓰지 않는 그 칸을 읽는 길에 버려야 브라우저가 버틴다.
+ */
+export async function slimCsv(chunks, keepLong = false) {
+  const out = [];
+  let rest = '';
+  const take = (line) => {
+    if (keepLong || line.length < 4000 || line.indexOf('"') < 0) { out.push(line); return; }
+    out.push(splitLine(line).map((f) => (f.length > 2000 ? '' : quoteField(f))).join(','));
+  };
+  for await (const chunk of chunks) {
+    const text = rest + chunk;
+    const lines = text.split('\n');
+    rest = lines.pop();
+    for (const l of lines) take(l.endsWith('\r') ? l.slice(0, -1) : l);
+  }
+  if (rest) take(rest);
+  return out.join('\n');
+}
+
+/** ReadableStream<Uint8Array>(브라우저 File.stream()) → 글자 조각. */
+export async function* textChunks(stream) {
+  const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    yield value;
+  }
+}
+
+const LOCAL_TIME_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
+const offsetLabel = (min) => {
+  const a = Math.abs(min);
+  return `UTC${min < 0 ? '-' : '+'}${String(Math.floor(a / 60)).padStart(2, '0')}${String(a % 60).padStart(2, '0')}`;
+};
+
+/**
+ * 새 내보내기의 줄을 옛 생김새로 맞춘다 — 아래의 셈을 하나로 두기 위해서다.
+ *   time_offset  32400000(밀리초)          → 'UTC+0900'
+ *   *_time       '2026-11-29 06:01'(그곳 시각) → '2026-11-28 21:01:00.000'(UTC)
+ * day_time 은 이미 그날의 날짜라 그대로 둔다. time_offset 이 없는 표는 시각을 건드리지 않는다.
+ */
+function normalizeV2(header, rows) {
+  const iOff = header.indexOf('time_offset');
+  if (iOff < 0) return;
+  const times = ['start_time', 'end_time', 'create_time', 'update_time'].map((h) => header.indexOf(h)).filter((i) => i >= 0);
+  for (const r of rows) {
+    const raw = r[iOff];
+    const off = /^-?\d+$/.test(raw || '') ? Math.round(Number(raw) / 60000) : offsetMin(raw);
+    r[iOff] = offsetLabel(off);
+    for (const i of times) {
+      const v = r[i];
+      if (!LOCAL_TIME_RE.test(v || '')) continue;
+      const t = Date.parse(v.replace(' ', 'T') + 'Z');
+      if (Number.isFinite(t)) r[i] = new Date(t - off * 60000).toISOString().replace('T', ' ').slice(0, 23);
+    }
+  }
+}
+
 /**
  * 표 하나를 읽는다. 돌려주는 것은 { col(name), rows } — rows 는 문자열 배열의 배열.
  * col 은 머리글의 **끝 글자**로 찾는다('start_time' → 'com.samsung.health.sleep.start_time').
+ * 옛 내보내기는 1행이 이름표(com.samsung.…,번호,번호)이고 머리글이 2행이다. 새 내보내기는
+ * 머리글이 1행이고 시각이 그곳 시각이라 normalizeV2 로 옛 생김새에 맞춘다.
  */
 export function readCsv(text) {
   const src = String(text || '').replace(/^﻿/, '');
   const lines = src.split(/\r?\n/);
-  const header = splitLine(lines[1] || '');
+  // 이름표 줄은 '이름,번호,번호' 세 칸뿐이다. 머리글은 칸 이름이라 숫자로 끝나지 않는다.
+  const v1 = /^[^,]+,\d+,\d+,?$/.test(lines[0] || '');
+  const start = v1 ? 1 : 0;
+  const header = splitLine(lines[start] || '');
   const index = new Map();
   header.forEach((h, i) => {
     index.set(h, i);
@@ -93,9 +210,10 @@ export function readCsv(text) {
     if (!index.has(tail)) index.set(tail, i);
   });
   const rows = [];
-  for (let i = 2; i < lines.length; i += 1) {
+  for (let i = start + 1; i < lines.length; i += 1) {
     if (lines[i]) rows.push(splitLine(lines[i]));
   }
+  if (!v1) normalizeV2(header.map((h) => h.slice(h.lastIndexOf('.') + 1)), rows);
   const col = (name) => (index.has(name) ? index.get(name) : -1);
   return { col, rows };
 }

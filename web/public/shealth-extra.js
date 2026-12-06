@@ -7,6 +7,7 @@ export const EXTRA_DATASETS = [
   'com.samsung.health.caffeine_intake', 'com.samsung.health.food_intake',
   'com.samsung.health.nutrition', 'com.samsung.health.hba1c',
   'com.samsung.health.sleep_apnea', 'com.samsung.shealth.stand_day_summary',
+  'com.samsung.shealth.calories_burned.details', 'com.samsung.shealth.vitality.nap_data',
 ];
 const metric = (code, label, unit, group, memo = '', digits = 1) =>
   ({ code, label, unit, group, memo, digits, chart: 'line' });
@@ -42,6 +43,9 @@ export const EXTRA_METRICS = [
   metric('nutrition_kcal', '영양 기록 칼로리', 'kcal', 'etc', '식사 칼로리와 별도 기록. 합산하지 않음'),
   ...[['protein', '단백질', 'g'], ['carbohydrate', '탄수화물', 'g'], ['total_fat', '지방', 'g'], ['sodium', '나트륨', 'mg'], ['sugar', '당류', 'g']].map(([c,l,u]) => metric(`nutrition_${c}`, l, u, 'etc')),
   metric('hba1c', '당화혈색소', '%', 'body', '직접 기록된 측정값'),
+  { ...metric('burn_kcal', '총 소모 칼로리', 'kcal', 'activity', '휴식 대사 + 활동 + 식사 소화(TEF) 칼로리. 그날 가장 큰 값', 0), chart: 'bar' },
+  { ...metric('rest_kcal', '휴식 대사 칼로리', 'kcal', 'activity', '가만히 있어도 쓰는 칼로리(기초대사)', 0), chart: 'bar' },
+  { ...metric('nap_min', '낮잠 시간', '분', 'sleep', '워치가 알아챈 낮잠의 합. 시작한 날에 붙인다', 0), chart: 'bar' },
 ];
 export const DETAIL_CODES = new Set(['hrv_sdnn','hrv_rmssd','hr_detail','spo2_detail','skin_detail']);
 export const RECORD_KINDS = new Set(['exercise', 'apnea', 'stand', 'food', 'nutrition']);
@@ -176,6 +180,20 @@ export async function parseSamsungHealthExport(files, readAttachment = async () 
     }
     rec('nutrition',g,day(g),data);
   }
+  for(const g of table(files,'com.samsung.shealth.calories_burned.details')){
+    const d=g('day_time').slice(0,10),rest=num(g('rest_calorie')),act=num(g('active_calorie')),tef=num(g('tef_calorie'));
+    if(rest!==null&&rest>0&&rest<5000)add(d,'rest_kcal',rest,'max');
+    const total=(rest||0)+(act||0)+(tef||0);
+    if(rest!==null&&total>0&&total<15000)add(d,'burn_kcal',total,'max');
+  }
+  const naps=new Map();
+  for(const g of table(files,'com.samsung.shealth.vitality.nap_data')){
+    const s=utcMs(g('start_time')),e=utcMs(g('end_time'));
+    if(s===null||e===null||e<=s||e-s>4*3600000)continue;
+    const d=localDay(s,offsetMin(g('time_offset')));
+    if(!naps.has(d))naps.set(d,[]);naps.get(d).push([s,e]);
+  }
+  for(const [d,list] of naps)add(d,'nap_min',duration(list)/60000);
   for(const g of table(files,'com.samsung.health.sleep_apnea'))rec('apnea',g,day(g),{result:g('result'),note:'원본 결과 코드 · 삼성헬스 모니터에서 결과 확인'});
   for(const g of table(files,'com.samsung.shealth.stand_day_summary'))rec('stand',g,g('day_time').slice(0,10),{stand_time:g('stand_time'),note:'원본 stand_time 값 · 시간 단위로 환산하지 않음'});
 
@@ -191,7 +209,8 @@ export async function parseSamsungHealthExport(files, readAttachment = async () 
     const src=table(files,dataset);let done=0,missing=0;
     for(const g of src){
       const name=g(field)||g('binning');if(!name)continue;
-      let json;try{json=await readAttachment(dataset,name);}catch{missing++;continue;}
+      // New exports carry the JSON inside the cell; old ones name a file under jsons/.
+      let json;try{json=/^\s*[[{]/.test(name)?JSON.parse(name):await readAttachment(dataset,name);}catch{missing++;continue;}
       if(!Array.isArray(json)){missing++;continue;}
       const off=offsetMin(g('time_offset'));
       for(const sample of json){

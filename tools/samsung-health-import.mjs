@@ -9,7 +9,9 @@
 //   node tools/samsung-health-import.mjs --since 2026-01-01 --email me@example.com
 //   node tools/samsung-health-import.mjs --dry                   # SQL 만 만들고 올리지 않는다
 //
-// 폴더 안에 내보내기가 여러 개(samsunghealth_<id>_<시각>) 있으면 **표마다 가장 최근 것**을 쓴다.
+// privacy.samsung.com 에서 받아 tools/unzip-samsung-health.ps1 로 푼 폴더(Sleep/Sleep.csv …)와
+// 예전 폰 '개인 데이터 다운로드' 폴더(com.samsung.….csv)를 모두 읽는다.
+// 폴더 안에 내보내기가 여러 개 있으면 **표마다 가장 최근 것**을 쓴다(새 것은 파일 수정 시각으로 견준다).
 // 같은 날·같은 항목은 새 값이 이긴다 — 여러 번 돌려도 줄이 늘지 않는다.
 // 기본이 '최근 45일'인 이유: 삼성헬스는 매번 전 기간을 다시 주는데, 4만 줄을 매번 다시
 // 쓰면 D1 무료 쓰기 한도(하루 10만 줄)를 금방 먹는다. 처음 한 번만 --all 로 올린다.
@@ -21,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { datasetOf } = await import(pathToFileURL(path.join(root, 'web/public/shealth-parse.js')).href);
+const { datasetOf, slimCsv, LONG_FIELD_DATASETS } = await import(pathToFileURL(path.join(root, 'web/public/shealth-parse.js')).href);
 const { parseSamsungHealthExport } = await import(pathToFileURL(path.join(root, 'web/public/shealth-extra.js')).href);
 
 // ── 인자 ──────────────────────────────────────────────────────
@@ -53,11 +55,11 @@ function collect(dir, depth = 0, found = new Map()) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, ent.name);
     if (ent.isFile()) {
-      const d = datasetOf(ent.name);
+      const d = datasetOf(ent.name, fs.statSync(p).mtimeMs);
       if (!d) continue;
       const cur = found.get(d.dataset);
-      if (!cur || d.stamp > cur.stamp) found.set(d.dataset, { ...d, file: p, folder: path.basename(dir) });
-    } else if (ent.isDirectory() && depth < 3 && ent.name !== 'jsons' && ent.name !== 'files') {
+      if (!cur || d.stamp > cur.stamp) found.set(d.dataset, { ...d, file: p, folder: ent.name.startsWith('com.samsung.') ? path.basename(dir) : path.relative(folder, path.dirname(dir)).split(path.sep).join('/') || path.basename(path.dirname(dir)) });
+    } else if (ent.isDirectory() && depth < 4 && !['jsons', 'files', 'Exercise Photo'].includes(ent.name)) {
       collect(p, depth + 1, found);
     }
   }
@@ -70,12 +72,13 @@ if (!fs.existsSync(folder)) {
 }
 const found = collect(folder);
 if (!found.size) {
-  console.error(`삼성헬스 CSV(com.samsung.….csv)를 찾지 못했습니다: ${folder}`);
+  console.error(`삼성헬스 기록 CSV(Sleep/Sleep.csv 또는 com.samsung.….csv)를 찾지 못했습니다: ${folder}`);
   process.exit(1);
 }
 
 const files = {};
-for (const f of found.values()) files[f.dataset] = fs.readFileSync(f.file, 'utf8');
+// 한 표가 300MB 를 넘기도 해서 흘려 읽으며 쓰지 않는 긴 칸(초 단위 JSON)을 버린다.
+for (const f of found.values()) files[f.dataset] = await slimCsv(fs.createReadStream(f.file, { encoding: 'utf8' }), LONG_FIELD_DATASETS.has(f.dataset));
 const parsed = await parseSamsungHealthExport(files, async (dataset, name) => {
   if (!/^[\w.+ -]+\.json$/.test(name)) return null;
   const base = path.join(path.dirname(found.get(dataset).file), 'jsons', dataset);
@@ -90,7 +93,7 @@ const hourly = parsed.hourly.filter(([day]) => !since || day >= since);
 const records = parsed.records.filter(r => !since || r.day >= since);
 const dates = [...rows.map(r=>r[0]), ...parsed.hourly.map(r=>r[0]), ...parsed.records.map(r=>r.day)].sort();
 for (const warning of parsed.warnings) console.warn(warning);
-const source = [...found.values()].map((f) => f.folder).sort().pop() || '';
+const source = [...found.values()].sort((a, b) => a.stamp.localeCompare(b.stamp)).at(-1)?.folder || '';
 
 console.log(`읽은 표 ${found.size}개 · ${source}`);
 console.log(`모은 값 ${rows.length.toLocaleString()}개 (${rows[0]?.[0]} ~ ${rows[rows.length - 1]?.[0]})`);

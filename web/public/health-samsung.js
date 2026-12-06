@@ -5,16 +5,19 @@
 //   아래 왼쪽에서 항목을 고르고 오른쪽에서 길게 본다(인바디·혈액 탭과 같은 얼개)
 //
 // ── 가져오기 ───────────────────────────────────────────────────────────
-// 삼성헬스는 바깥에서 부를 수 있는 창구(API)가 없다. 폰에서 '개인 데이터 다운로드'로
-// 내보낸 CSV 폴더가 유일한 출구다. 그래서 그 폴더를 **브라우저가 직접 읽고**, 하루
-// 한 값으로 접어서(shealth-parse.js) 올린다. 원본은 이 컴퓨터를 떠나지 않는다.
+// 삼성헬스는 바깥에서 부를 수 있는 창구(API)가 없다. privacy.samsung.com 에서 신청해
+// PC로 받은 개인정보 zip(Google Takeout 과 같은 방식)이 유일한 출구다. 기록은
+// samsungcloud_<id>_<날짜>_access.zip 에 표마다 폴더로(Sleep/Sleep.csv) 들어 있고,
+// AES 암호가 걸려 있어 tools/unzip-samsung-health.ps1 로 푼다. 그 폴더를 **브라우저가
+// 직접 읽고**, 하루 한 값으로 접어서(shealth-parse.js) 올린다. 원본은 이 컴퓨터를 떠나지 않는다.
+// 예전 폰 '개인 데이터 다운로드' 폴더(com.samsung.….csv)도 그대로 읽는다.
 //
 // 크롬·엣지에서는 고른 폴더를 기억해 둔다(File System Access API). 다음부터는 새로
-// 내보낸 것을 그 폴더에 넣고 **'다시 읽기' 한 번**이면 된다 — 폴더 안에서 가장 최근
-// 내보내기(samsunghealth_<id>_<시각>)를 스스로 고른다.
+// 받은 것을 그 폴더 아래에 풀고 **'다시 읽기' 한 번**이면 된다 — 표마다 가장 최근
+// 내보내기를 스스로 고른다.
 
 import { el, esc, api, toast } from './util.js';
-import { datasetOf } from './shealth-parse.js';
+import { datasetOf, slimCsv, textChunks, LONG_FIELD_DATASETS } from './shealth-parse.js';
 import { parseSamsungHealthExport, DETAIL_CODES } from './shealth-extra.js';
 
 const ss = {
@@ -582,9 +585,10 @@ async function paintRecords(before='', append=false) {
 function howToHtml() {
   return `
     <ol class="sh-howto">
-      <li>휴대폰 <b>삼성헬스</b> → 오른쪽 위 <b>⋮</b> → <b>설정</b> → <b>개인 데이터 다운로드</b></li>
-      <li>폰의 <b>내 파일 › 다운로드 › Samsung Health</b> 에 <code>samsunghealth_…</code> 폴더가 생깁니다. 이 폴더를 PC로 옮깁니다(OneDrive 폴더에 두면 편합니다).</li>
-      <li>여기서 그 폴더(또는 여러 번 내보낸 것을 모아 둔 <b>상위 폴더</b>)를 지정합니다. 가장 최근 것을 알아서 고릅니다.</li>
+      <li>PC 브라우저에서 <a href="https://privacy.samsung.com" target="_blank" rel="noopener">privacy.samsung.com</a> 에 삼성 계정으로 로그인 → <b>내 데이터 다운로드</b>를 신청합니다. 서비스는 <b>삼성 클라우드</b>(걸음·수면·심박 등 기록이 여기 들어 있습니다)와 <b>삼성 헬스</b>를 고릅니다.</li>
+      <li>준비됐다는 메일이 오면 다시 들어가 zip을 받습니다(<code>samsungcloud_…_access.zip</code> 등). 다운로드 창의 <b>'파일 비밀번호 보내기'</b>로 신청 건마다 비밀번호를 받습니다.</li>
+      <li>zip은 AES 암호라 탐색기로는 안 풀립니다. 받은 날짜 폴더(예: <code>Samsung Health\\261206</code>)에 모아 두고 <code>tools\\unzip-samsung-health.ps1</code> 을 실행해 비밀번호를 넣으면 <code>cloud</code> · <code>health</code> 폴더로 풀립니다.</li>
+      <li>여기서 그 폴더(또는 여러 번 받은 것을 모아 둔 <b>Samsung Health</b> 상위 폴더)를 지정합니다. 표마다 가장 최근 것을 알아서 고릅니다.</li>
     </ol>`;
 }
 
@@ -619,15 +623,19 @@ const canPickDir = () => typeof window.showDirectoryPicker === 'function';
 
 /**
  * 폴더 안을 뒤져 **표마다 가장 최근 내보내기**의 파일을 고른다.
- * jsons · files 아래는 들어가지 않는다 — 수천 개의 작은 파일이 있고 쓰지 않는다.
+ * jsons · files · Exercise Photo 아래는 들어가지 않는다 — 작은 파일·사진이 많고 쓰지 않는다.
+ * 새 내보내기는 이름에 시각이 없어(Sleep/Sleep.csv) 파일 수정 시각으로 견준다.
  */
+const SKIP_DIRS = new Set(['jsons', 'files', 'Exercise Photo']);
+// 기록에 남길 이름: 옛 것은 samsunghealth_… 폴더, 새 것은 표 폴더(Sleep)를 뺀 경로(261206/cloud).
+const folderLabel = (fileName, dirs) => (fileName.startsWith('com.samsung.') ? dirs.at(-1) : dirs.slice(0, -1).join('/')) || '';
 async function collectFromHandle(dir, depth = 0, path = '', found = new Map()) {
   for await (const [name, h] of dir.entries()) {
     if (h.kind === 'file') {
-      const d = datasetOf(name);
-      if (!d) continue;
+      if (!datasetOf(name, 0)) continue;
+      const d = datasetOf(name, name.startsWith('com.samsung.') ? 0 : (await h.getFile()).lastModified);
       const cur = found.get(d.dataset);
-      if (!cur || d.stamp > cur.stamp) found.set(d.dataset, { ...d, getFile: () => h.getFile(), folder: path || dir.name,
+      if (!cur || d.stamp > cur.stamp) found.set(d.dataset, { ...d, getFile: () => h.getFile(), folder: folderLabel(name, (path || dir.name).split('/')),
         readAttachment: async (name) => {
           if (!/^[\w.+ -]+\.json$/.test(name)) return null;
           const jsons = await dir.getDirectoryHandle('jsons');
@@ -637,8 +645,8 @@ async function collectFromHandle(dir, depth = 0, path = '', found = new Map()) {
           catch { file = await (await datasetDir.getDirectoryHandle(name[0])).getFileHandle(name); }
           return JSON.parse(await (await file.getFile()).text());
         } });
-    } else if (depth < 3 && name !== 'jsons' && name !== 'files') {
-      await collectFromHandle(h, depth + 1, name, found);
+    } else if (depth < 4 && !SKIP_DIRS.has(name)) {
+      await collectFromHandle(h, depth + 1, `${path || dir.name}/${name}`, found);
     }
   }
   return found;
@@ -648,11 +656,12 @@ function collectFromList(fileList) {
   const found = new Map();
   const attachments = new Map([...fileList].filter(f => f.name.endsWith('.json')).map(f => [f.webkitRelativePath, f]));
   for (const f of fileList) {
-    const d = datasetOf(f.name);
+    const d = datasetOf(f.name, f.lastModified);
     if (!d) continue;
     const parts = (f.webkitRelativePath || '').split('/');
+    if (parts.some((p) => SKIP_DIRS.has(p))) continue;
     const cur = found.get(d.dataset);
-    if (!cur || d.stamp > cur.stamp) found.set(d.dataset, { ...d, getFile: async () => f, folder: parts[parts.length - 2] || '',
+    if (!cur || d.stamp > cur.stamp) found.set(d.dataset, { ...d, getFile: async () => f, folder: folderLabel(f.name, parts.slice(0, -1)),
       readAttachment: async (name) => {
         if (!/^[\w.+ -]+\.json$/.test(name)) return null;
         const base = parts.slice(0,-1).join('/') + '/jsons/' + d.dataset + '/';
@@ -749,7 +758,7 @@ async function openImportDialog() {
 
 /** 읽기 → 접기 → (새로 생긴 날만) 나눠 올리기. */
 async function importFound(found, all, progress) {
-  if (!found.size) throw new Error('그 폴더에서 삼성헬스 CSV(com.samsung.….csv)를 찾지 못했습니다. samsunghealth_… 폴더나 그 상위 폴더를 골라 주세요.');
+  if (!found.size) throw new Error('그 폴더에서 삼성헬스 기록 CSV(Sleep/Sleep.csv 또는 com.samsung.….csv)를 찾지 못했습니다. privacy.samsung.com 에서 받은 samsungcloud_… zip을 푼 폴더나 그 상위 폴더를 골라 주세요.');
 
   const entries = [...found.values()];
   const files = {};
@@ -757,7 +766,8 @@ async function importFound(found, all, progress) {
   for (const e of entries) {
     i += 1;
     progress((i / entries.length) * 0.4, `파일 읽는 중 ${i}/${entries.length} — ${e.dataset.replace(/^com\.samsung\.(s?health)\./, '')}`);
-    files[e.dataset] = await (await e.getFile()).text();
+    // 한 표가 300MB 를 넘기도 해서 통째로 읽지 않고 흘려 읽으며 쓰지 않는 긴 칸을 버린다.
+    files[e.dataset] = await slimCsv(textChunks((await e.getFile()).stream()), LONG_FIELD_DATASETS.has(e.dataset));
   }
   progress(0.42, '하루 단위로 모으는 중…');
   await new Promise((r) => setTimeout(r, 30)); // 글자가 먼저 그려지게 한 박자 쉰다
@@ -777,7 +787,7 @@ async function importFound(found, all, progress) {
   // Individual records are idempotent by source UUID; include history on every import.
   const records = parsed.records;
 
-  const source = entries.map((e) => e.folder).sort().pop() || '';
+  const source = [...entries].sort((a, b) => a.stamp.localeCompare(b.stamp)).at(-1)?.folder || '';
   const CHUNK = 500;
   const batches = [];
   for (const [key,items] of [['rows',send],['hourly',hourly],['records',records]])
