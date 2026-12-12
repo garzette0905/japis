@@ -29,8 +29,8 @@ const HEALTH_PORT = 1457;
 const POLL_MS = 5000;
 const MAX_ROUNDS = 3;
 const MAX_REQUESTS_PER_ROUND = 12;
-const MAX_RESPONSE_CHARS = 60000;
-const MAX_DATA_CHARS = 180000;
+const MAX_RESPONSE_CHARS = 120000;
+const MAX_DATA_CHARS = 240000;
 const CODEX_TIMEOUT_MS = 5 * 60 * 1000;
 
 // 브릿지가 대신 조회해 줄 수 있는 경로. 음악 조회 전용이다.
@@ -187,13 +187,15 @@ ${question}
 
 조회할 수 있는 API (GET 경로만 requests 에 적으면 시스템이 조회해 결과를 줍니다):
 - /api/agent/music — 가수 목록(artists: id, name, count=곡 수), 곡 목록(tracks), 전체 곡 수(total)
-  곡 필드: title(곡명), artistName(가수), source(youtube/flo/manual), hasUrl(링크 있음), memo, starred(즐겨찾기), playCount(재생 횟수), lastPlayedAt(마지막 재생), createdAt(담은 날), updatedAt(고친 날)
+  곡 필드: title(곡명), artistName(가수), source(youtube/flo/manual), hasUrl(링크 있음), memo, starred(즐겨찾기), playCount(재생 횟수), lastPlayedAt(마지막 재생 날짜), createdAt(담은 날짜)
   매개변수:
   · q=검색어 — 곡명·메모·가수 이름 검색
   · artist=<가수 id> — 그 가수의 곡만
   · sort=views(재생 많은 순, 기본) | viewed(최근 재생 순) | newest(최근 담은 순) | oldest(오래전 담은 순) | updated(최근 고친 순)
   · dateField=created|updated 와 from=YYYY-MM-DD, to=YYYY-MM-DD — 날짜 범위 (한국 날짜 기준)
-  곡 목록은 한 번에 최대 500곡까지 옵니다. total 이 500을 넘으면 날짜 범위나 검색어로 나눠 조회하세요.
+  곡 목록은 한 번에 최대 500곡까지 옵니다. total 이 받은 곡 수보다 많으면
+  dateField=created 와 from/to 로 기간을 나눠 빠짐없이 조회한 뒤 세세요.
+  개수를 묻는 질문은 일부만 보고 답하면 틀립니다.
 
 이미 조회한 데이터:
 ${dataBlock}
@@ -221,18 +223,18 @@ function shrink(body) {
       } catch {
         if (String(t.memo || "").startsWith("FLO")) source = "flo";
       }
-      return {
+      const track = {
         title: t.title,
         artistName: t.artistName,
         source,
         hasUrl: Boolean(t.url),
-        memo: t.memo || "",
         starred: t.starred,
         playCount: t.playCount,
-        lastPlayedAt: t.lastPlayedAt,
-        createdAt: t.createdAt,
-        updatedAt: t.updatedAt,
+        createdAt: String(t.createdAt || "").slice(0, 10),
       };
+      if (t.memo) track.memo = t.memo;
+      if (t.lastPlayedAt) track.lastPlayedAt = String(t.lastPlayedAt).slice(0, 10);
+      return track;
     }),
   };
 }
