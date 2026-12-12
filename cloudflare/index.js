@@ -47,6 +47,7 @@ import {
   updateTrack,
   deleteTrack,
   playTrack,
+  bulkUpdateTrackUrls,
 } from './music.js';
 import { importYoutubeLikes } from './youtube.js';
 import {
@@ -1870,6 +1871,9 @@ export default {
       }
       if (path === '/api/music/tracks' && method === 'POST') {
         return requireMusic(request, env, (user) => createTrack(request, env, user.id));
+      }
+      if (path === '/api/music/tracks/bulk-urls' && method === 'POST') {
+        return requireMusic(request, env, (user) => bulkUpdateTrackUrls(request, env, user.id));
       }
       const mTrackPlay = path.match(/^\/api\/music\/tracks\/(\d+)\/play$/);
       if (mTrackPlay && method === 'POST') {

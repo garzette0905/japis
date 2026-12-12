@@ -25,6 +25,7 @@ const pl = {
   to: '',
   editing: null,
   adding: false,     // 담는 줄을 펼쳤는가
+  bulk: false,       // 링크 일괄 입력 줄을 펼쳤는가
   allArtists: false, // 가수 칩 띠를 다 폈는가
   total: 0,
 };
@@ -109,12 +110,16 @@ export async function renderPlaylists(page) {
       <div class="pl-head-acts">
         <button class="btn-utility pl-yt" type="button" id="pl-yt-import"
                 title="유튜브에서 좋아요를 누른 음악을 가져와 담습니다">${SOURCES.youtube.svg} 유튜브에서 가져오기</button>
+        <button class="btn-utility" type="button" id="pl-bulk-toggle" aria-expanded="false"
+                aria-controls="pl-bulk"
+                title="곡명·가수·주소를 한 줄에 하나씩 붙여넣어 비어 있는 링크를 한 번에 채웁니다">링크 일괄 입력</button>
         <button class="btn-primary pl-add-toggle" type="button" id="pl-add-toggle" aria-expanded="false"
                 aria-controls="pl-new">${ico('plus')} 곡 담기</button>
       </div>
     </div>
     <div class="pl-yt-note" id="pl-yt-note" hidden></div>
     <div id="pl-new" hidden></div>
+    <div id="pl-bulk" hidden></div>
     <div class="pl-bar" id="pl-bar"></div>
     <div class="pl-artists" id="pl-artists"></div>
     <div class="pl-here" id="pl-here"></div>
@@ -126,7 +131,13 @@ export async function renderPlaylists(page) {
     paintNew();
     if (pl.adding) el('pl-title')?.focus();
   });
+  el('pl-bulk-toggle').addEventListener('click', () => {
+    pl.bulk = !pl.bulk;
+    paintBulk();
+    if (pl.bulk) el('pl-bulk-in')?.focus();
+  });
   paintBar();
+  paintBulk();
   await load();
 }
 
@@ -364,6 +375,108 @@ function paintNew() {
       el('pl-title')?.focus();
     } catch (err) {
       toast(err.message);
+    }
+  });
+}
+
+// ──────────────────────────────────────────────────────────────
+// 링크 일괄 입력 — 비어 있는 주소만 한 번에 채운다
+// ──────────────────────────────────────────────────────────────
+
+const BULK_SKIP_REASONS = {
+  'has-url': '이미 링크가 있음',
+  'not-found': '곡을 찾지 못함',
+  ambiguous: '같은 곡명·가수가 여럿이라 어느 곡인지 모름',
+  'bad-url': '주소가 올바르지 않음',
+  duplicate: '같은 곡이 두 번 입력됨',
+  'bad-entry': '형식이 맞지 않음',
+};
+
+/** 한 줄에 한 곡, `곡명 | 가수 | 주소`. 탭으로 나눈 표를 붙여넣어도 된다. */
+function parseBulkLines(text) {
+  const updates = [];
+  const bad = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split(/\t|\|/).map((s) => s.trim()).filter(Boolean);
+    if (parts.length < 3) {
+      bad.push(line);
+      continue;
+    }
+    updates.push({
+      title: parts.slice(0, -2).join(' | '),
+      artist: parts[parts.length - 2],
+      url: parts[parts.length - 1],
+    });
+  }
+  return { updates, bad };
+}
+
+function paintBulk() {
+  const box = el('pl-bulk');
+  const toggle = el('pl-bulk-toggle');
+  if (!box) return;
+  box.hidden = !pl.bulk;
+  toggle?.setAttribute('aria-expanded', String(pl.bulk));
+  if (!pl.bulk) {
+    box.innerHTML = '';
+    return;
+  }
+  // 붙여넣은 글은 목록을 다시 불러와도 사라지지 않게, 펼칠 때 한 번만 그린다.
+  if (el('pl-bulk-form')) return;
+  box.innerHTML = `
+    <form class="pl-bulk" id="pl-bulk-form" autocomplete="off">
+      <p class="pl-bulk-help">한 줄에 한 곡씩 <code>곡명 | 가수 | 주소</code> 로 붙여넣으세요.
+        주소가 비어 있는 곡에만 채우고, 이미 링크가 있는 곡은 건드리지 않습니다.
+        곡명·가수가 정확히 맞는 곡이 하나일 때만 입력하고, 나머지는 이유와 함께 알려드립니다.</p>
+      <textarea class="pl-bulk-in" id="pl-bulk-in" rows="8" spellcheck="false"
+        placeholder="예) 봄날 | 방탄소년단 | https://www.music-flo.com/detail/track/…/details"
+        aria-label="링크 일괄 입력"></textarea>
+      <div class="pl-bulk-acts">
+        <button class="btn-primary" type="submit" id="pl-bulk-apply">링크 채우기</button>
+        <button class="btn-secondary" type="button" id="pl-bulk-close">닫기</button>
+      </div>
+      <div class="pl-bulk-result" id="pl-bulk-result" role="status" hidden></div>
+    </form>`;
+
+  el('pl-bulk-close').addEventListener('click', () => {
+    pl.bulk = false;
+    paintBulk();
+  });
+  el('pl-bulk-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = el('pl-bulk-apply');
+    const result = el('pl-bulk-result');
+    const { updates, bad } = parseBulkLines(el('pl-bulk-in').value);
+    if (!updates.length) return toast('곡명 | 가수 | 주소 형식으로 한 줄에 한 곡씩 적어주세요.');
+    btn.disabled = true;
+    try {
+      const r = await api('/api/music/tracks/bulk-urls', { method: 'POST', body: { updates } });
+      const skipped = [
+        ...bad.map((line) => ({ title: line, artist: '', reason: 'bad-entry' })),
+        ...(r.skipped || []),
+      ];
+      result.innerHTML =
+        `<strong>${r.updated}곡의 링크를 채웠습니다.</strong>` +
+        (skipped.length
+          ? ` 건너뛴 ${skipped.length}건:<ul>${skipped
+              .map(
+                (s) =>
+                  `<li>${esc(s.title)}${s.artist ? ` — ${esc(s.artist)}` : ''} · ${esc(
+                    BULK_SKIP_REASONS[s.reason] || s.reason
+                  )}</li>`
+              )
+              .join('')}</ul>`
+          : '');
+      result.hidden = false;
+      toast(r.updated ? `${r.updated}곡의 링크를 채웠습니다.` : '채운 링크가 없습니다.');
+      await load();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      const again = el('pl-bulk-apply');
+      if (again) again.disabled = false;
     }
   });
 }

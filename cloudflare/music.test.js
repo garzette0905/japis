@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { listMusic, playTrack, updateTrack } from './music.js';
+import { listMusic, playTrack, updateTrack, bulkUpdateTrackUrls } from './music.js';
 import { musicTimestamp, listeningLink } from '../web/public/playlists.js';
 
 function fixture() {
@@ -16,11 +16,16 @@ function fixture() {
   insert.run(4, 1, 1, 'Next day', 4, 0, '2026-11-15T15:00:00.000Z', '2026-11-15T15:00:00.000Z', null);
   insert.run(5, 1, 1, 'Pinned', 0, 1, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', null);
   insert.run(6, 2, 2, 'Private', 100, 0, '2026-11-15T00:00:00.000Z', '2026-11-15T00:00:00.000Z', null);
-  const env = { DB: { prepare(sql) { return {
-    args: [], bind(...args) { this.args = args; return this; },
-    async first() { return db.prepare(sql).get(...this.args) || null; },
-    async all() { return { results: db.prepare(sql).all(...this.args) }; },
-  }; } } };
+  const env = { DB: {
+    prepare(sql) { return {
+      _sql: sql,
+      args: [], bind(...args) { this.args = args; return this; },
+      async first() { return db.prepare(sql).get(...this.args) || null; },
+      async all() { return { results: db.prepare(sql).all(...this.args) }; },
+      async run() { return db.prepare(sql).run(...this.args); },
+    }; },
+    async batch(stmts) { return stmts.map(s => db.prepare(s._sql).run(...s.args)); },
+  } };
   const list = async query => (await listMusic(env, 1, new URL('https://japis.test/api/music?' + query))).json();
   return { db, env, list };
 }
@@ -87,4 +92,41 @@ test('FLO listening opens an exact track URL, or an encoded artist/title search 
   assert.equal(new URL(link.url).searchParams.get('keyword'), 'Ryan Gosling & Emma Stone City Of Stars');
   assert.equal(listeningLink({ title: 'Manual song', memo: '' }), null);
   assert.equal(listeningLink({ title: '', memo: 'FLO' }), null);
+});
+
+test('bulk urls fill only empty links, by id or by exact title and artist, and report every skip', async () => {
+  const { db, env } = fixture();
+  const request = updates => new Request('https://japis.test/api/music/tracks/bulk-urls', {
+    method: 'POST', body: JSON.stringify({ updates }),
+  });
+  try {
+    // Track 2 already has a link; two more tracks share one title and artist.
+    db.prepare("UPDATE music_tracks SET url='https://example.com/keep' WHERE id=2").run();
+    const dup = db.prepare(`INSERT INTO music_tracks(id,user_id,artist_id,title,created_at,updated_at) VALUES(?,?,?,?,?,?)`);
+    dup.run(7, 1, 1, 'Same Song', '2026-01-01', '2026-01-01');
+    dup.run(8, 1, 1, 'Same Song', '2026-01-01', '2026-01-01');
+
+    const flo = 'https://www.music-flo.com/detail/track/123/details';
+    const result = await (await bulkUpdateTrackUrls(request([
+      { title: 'Before midnight', artist: 'Singer', url: flo },
+      { id: 3, url: 'https://example.com/three' },
+      { title: 'Start of day', artist: 'Singer', url: 'https://example.com/overwrite' },
+      { title: 'Same Song', artist: 'Singer', url: flo },
+      { title: 'No Such Song', artist: 'Singer', url: flo },
+      { title: 'End of day', artist: 'Singer', url: 'javascript:alert(1)' },
+      { id: 6, url: flo },
+      { id: 3, url: 'https://example.com/again' },
+    ]), env, 1)).json();
+
+    assert.equal(result.updated, 2);
+    assert.deepEqual(result.skipped.map(s => s.reason),
+      ['has-url', 'ambiguous', 'not-found', 'bad-url', 'not-found', 'duplicate']);
+    const urlOf = id => db.prepare('SELECT url FROM music_tracks WHERE id=?').get(id).url;
+    assert.equal(urlOf(1), flo);
+    assert.equal(urlOf(2), 'https://example.com/keep');
+    assert.equal(urlOf(3), 'https://example.com/three');
+    assert.equal(urlOf(6) || '', '');
+    assert.equal(urlOf(7) || '', '');
+    assert.equal(urlOf(8) || '', '');
+  } finally { db.close(); }
 });

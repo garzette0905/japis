@@ -52,6 +52,29 @@
   outline: none; border-color: var(--ink);
 }
 
+/* ---------- 링크 일괄 입력 (펼쳤을 때만) ---------- */
+
+.pl-bulk {
+  display: grid; gap: 10px;
+  padding: var(--s-md, 16px);
+  background: var(--surface, #fff);
+  border: 1px solid var(--ink);
+  margin-bottom: var(--s-md, 16px);
+}
+.pl-bulk-help { margin: 0; font-size: 13px; color: var(--ink-secondary); }
+.pl-bulk-help code { font-size: 12px; }
+.pl-bulk-in {
+  font: inherit; font-size: 13px; color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  padding: 10px; resize: vertical; min-height: 140px;
+}
+.pl-bulk-in:focus { outline: none; border-color: var(--ink); }
+.pl-bulk-acts { display: flex; gap: 8px; }
+.pl-bulk-result { font-size: 13px; color: var(--ink-secondary); }
+.pl-bulk-result ul { margin: 6px 0 0; padding-left: 18px; }
+.pl-bulk-result li { margin: 2px 0; overflow-wrap: anywhere; }
+
 /* ---------- 찾기 · 출처 ---------- */
 
 .pl-bar {
