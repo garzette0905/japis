@@ -18,3 +18,9 @@ SESSION_SECRET="여기에-충분히-긴-임의의-문자열을-넣는다"
 # X_CLIENT_SECRET=""
 # THREADS_CLIENT_ID=""
 # THREADS_CLIENT_SECRET=""
+
+# [선택] Play Lists 문답 에이전트 토큰. VM 질문 브릿지가 음악 조회·질문 큐에 쓴다.
+#        없으면 문답 기능이 꺼진다. AGENT_USER_EMAIL 은 토큰이 보는 음악의 주인이며,
+#        비워두면 관리자가 한 명뿐일 때 그 사람으로 정한다.
+# AGENT_TOKEN=""
+# AGENT_USER_EMAIL="garzette@paran.com"

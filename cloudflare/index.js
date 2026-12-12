@@ -51,6 +51,15 @@ import {
 } from './music.js';
 import { importYoutubeLikes } from './youtube.js';
 import {
+  createMusicAsk,
+  listMusicAsk,
+  musicAgentHeartbeat,
+  musicAgentClaim,
+  musicAgentComplete,
+  musicAgentList,
+  musicAgentBulkUrls,
+} from './music-ask.js';
+import {
   listBookmarks,
   reorderBookmarks,
   createBookmark,
@@ -1885,6 +1894,31 @@ export default {
       }
       if (mTrack && method === 'DELETE') {
         return requireMusic(request, env, (user) => deleteTrack(env, user.id, Number(mTrack[1])));
+      }
+
+      // ---- Play Lists 문답 (질문 큐 + 에이전트 토큰) ----
+      // 화면 쪽은 playlists 권한 뒤에서, 에이전트 쪽은 AGENT_TOKEN 하나로 연다.
+      // 토큰은 음악 데이터에만 닿는다(music-ask.js 머리말 참고).
+      if (path === '/api/music/ask' && method === 'POST') {
+        return requireMusic(request, env, (user) => createMusicAsk(request, env, user.id));
+      }
+      if (path === '/api/music/ask' && method === 'GET') {
+        return requireMusic(request, env, (user) => listMusicAsk(env, user.id));
+      }
+      if (path === '/api/agent/music' && method === 'GET') {
+        return musicAgentList(request, env, url);
+      }
+      if (path === '/api/agent/music/bulk-urls' && method === 'POST') {
+        return musicAgentBulkUrls(request, env);
+      }
+      if (path === '/api/agent/music/heartbeat' && method === 'POST') {
+        return musicAgentHeartbeat(request, env);
+      }
+      if (path === '/api/agent/music/claim' && method === 'POST') {
+        return musicAgentClaim(request, env);
+      }
+      if (path === '/api/agent/music/complete' && method === 'POST') {
+        return musicAgentComplete(request, env);
       }
 
       // ---- 헬스정보 (건강검진 · 인바디 · 혈액검사) ----

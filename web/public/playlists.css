@@ -76,6 +76,23 @@
 .pl-bulk-result ul { margin: 6px 0 0; padding-left: 18px; }
 .pl-bulk-result li { margin: 2px 0; overflow-wrap: anywhere; }
 
+/* ---------- AI 문답 (펼쳤을 때만) ---------- */
+
+.pl-ask-jobs { display: grid; gap: 10px; }
+.pl-ask-job {
+  border-top: 1px solid var(--hairline);
+  padding-top: 10px;
+  font-size: 13px;
+}
+.pl-ask-q { margin: 0; overflow-wrap: anywhere; }
+.pl-ask-pill {
+  margin-left: 8px; padding: 1px 8px;
+  border: 1px solid var(--hairline); border-radius: 999px;
+  font-size: 12px; color: var(--ink-secondary); white-space: nowrap;
+}
+.pl-ask-a { margin: 6px 0 0; color: var(--ink-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pl-ask-err { color: var(--danger, #b3261e); }
+
 /* ---------- 찾기 · 출처 ---------- */
 
 .pl-bar {

@@ -26,6 +26,7 @@ const pl = {
   editing: null,
   adding: false,     // 담는 줄을 펼쳤는가
   bulk: false,       // 링크 일괄 입력 줄을 펼쳤는가
+  ask: false,        // AI 문답 줄을 펼쳤는가
   allArtists: false, // 가수 칩 띠를 다 폈는가
   total: 0,
 };
@@ -113,6 +114,9 @@ export async function renderPlaylists(page) {
         <button class="btn-utility" type="button" id="pl-bulk-toggle" aria-expanded="false"
                 aria-controls="pl-bulk"
                 title="곡명·가수·주소를 한 줄에 하나씩 붙여넣어 비어 있는 링크를 한 번에 채웁니다">링크 일괄 입력</button>
+        <button class="btn-utility" type="button" id="pl-ask-toggle" aria-expanded="false"
+                aria-controls="pl-ask"
+                title="목록에 대해 자연어로 물으면 AI가 기록을 조회해 답합니다">AI 문답</button>
         <button class="btn-primary pl-add-toggle" type="button" id="pl-add-toggle" aria-expanded="false"
                 aria-controls="pl-new">${ico('plus')} 곡 담기</button>
       </div>
@@ -120,6 +124,7 @@ export async function renderPlaylists(page) {
     <div class="pl-yt-note" id="pl-yt-note" hidden></div>
     <div id="pl-new" hidden></div>
     <div id="pl-bulk" hidden></div>
+    <div id="pl-ask" hidden></div>
     <div class="pl-bar" id="pl-bar"></div>
     <div class="pl-artists" id="pl-artists"></div>
     <div class="pl-here" id="pl-here"></div>
@@ -136,8 +141,14 @@ export async function renderPlaylists(page) {
     paintBulk();
     if (pl.bulk) el('pl-bulk-in')?.focus();
   });
+  el('pl-ask-toggle').addEventListener('click', () => {
+    pl.ask = !pl.ask;
+    paintAsk();
+    if (pl.ask) el('pl-ask-in')?.focus();
+  });
   paintBar();
   paintBulk();
+  paintAsk();
   await load();
 }
 
@@ -488,6 +499,107 @@ function paintBulk() {
       if (again) again.disabled = false;
     }
   });
+}
+
+// ──────────────────────────────────────────────────────────────
+// AI 문답 — 자연어로 물으면 VM 브릿지가 기록을 조회해 답을 단다
+// ──────────────────────────────────────────────────────────────
+
+let askTimer = null;
+
+const ASK_STATUS = {
+  pending: '답 대기 중',
+  claimed: '답하는 중',
+  done: '완료',
+  error: '실패',
+};
+
+function paintAsk() {
+  const box = el('pl-ask');
+  const toggle = el('pl-ask-toggle');
+  if (!box) return;
+  box.hidden = !pl.ask;
+  toggle?.setAttribute('aria-expanded', String(pl.ask));
+  if (!pl.ask) {
+    box.innerHTML = '';
+    if (askTimer) clearTimeout(askTimer);
+    askTimer = null;
+    return;
+  }
+  if (!el('pl-ask-form')) {
+    box.innerHTML = `
+    <form class="pl-bulk" id="pl-ask-form" autocomplete="off">
+      <p class="pl-bulk-help">목록에 대해 자연어로 물어보세요. 예) 올해 가장 많이 들은 가수는?
+        답은 VM 브릿지가 켜져 있을 때 달리고, 꺼져 있으면 질문이 남아 다음에 켜졌을 때 답합니다.</p>
+      <p class="pl-bulk-help" id="pl-ask-state" role="status"></p>
+      <textarea class="pl-bulk-in" id="pl-ask-in" rows="3" maxlength="2000"
+        placeholder="예) 링크가 비어 있는 곡이 몇 곡이야?"
+        aria-label="AI 문답 질문"></textarea>
+      <div class="pl-bulk-acts">
+        <button class="btn-primary" type="submit" id="pl-ask-send">질문하기</button>
+        <button class="btn-secondary" type="button" id="pl-ask-close">닫기</button>
+      </div>
+      <div class="pl-ask-jobs" id="pl-ask-jobs"></div>
+    </form>`;
+    el('pl-ask-close').addEventListener('click', () => {
+      pl.ask = false;
+      paintAsk();
+    });
+    el('pl-ask-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = el('pl-ask-in');
+      const question = input.value.trim();
+      if (!question) return toast('질문을 적어주세요.');
+      const btn = el('pl-ask-send');
+      btn.disabled = true;
+      try {
+        await api('/api/music/ask', { method: 'POST', body: { question } });
+        input.value = '';
+        await loadAsk();
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        const again = el('pl-ask-send');
+        if (again) again.disabled = false;
+      }
+    });
+  }
+  loadAsk();
+}
+
+async function loadAsk() {
+  if (!pl.ask || !el('pl-ask-jobs')) return;
+  let r;
+  try {
+    r = await api('/api/music/ask');
+  } catch (err) {
+    const state = el('pl-ask-state');
+    if (state) state.textContent = err.message;
+    return;
+  }
+  if (!pl.ask || !el('pl-ask-jobs')) return;
+  const state = el('pl-ask-state');
+  if (state) {
+    state.textContent = !r.askEnabled
+      ? '문답 기능이 꺼져 있습니다. AGENT_TOKEN 등록이 필요합니다.'
+      : r.agentOnline
+        ? '브릿지 연결됨 — 질문하면 곧 답이 달립니다.'
+        : '브릿지 오프라인 — 질문은 남아 있고, 브릿지가 켜지면 답합니다.';
+  }
+  el('pl-ask-jobs').innerHTML = (r.jobs || [])
+    .map(
+      (j) => `
+      <article class="pl-ask-job">
+        <p class="pl-ask-q"><strong>${esc(j.question)}</strong>
+          <span class="pl-ask-pill">${esc(ASK_STATUS[j.status] || j.status)}</span></p>
+        ${j.answer ? `<p class="pl-ask-a">${esc(j.answer)}</p>` : ''}
+        ${j.error ? `<p class="pl-ask-a pl-ask-err">${esc(j.error)}</p>` : ''}
+      </article>`
+    )
+    .join('');
+  const waiting = (r.jobs || []).some((j) => j.status === 'pending' || j.status === 'claimed');
+  if (askTimer) clearTimeout(askTimer);
+  askTimer = waiting ? setTimeout(loadAsk, 3000) : null;
 }
 
 // ──────────────────────────────────────────────────────────────

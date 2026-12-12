@@ -255,6 +255,30 @@ CREATE INDEX IF NOT EXISTS idx_music_tracks_user
 CREATE INDEX IF NOT EXISTS idx_music_tracks_plays
   ON music_tracks (user_id, starred DESC, play_count DESC);
 
+-- Play Lists 문답 질문 큐. 화면에서 물으면 쌓이고 VM 브릿지가 답을 단다.
+-- 표가 없으면 코드(music-ask.js)가 직접 만들므로 배포 전에 따로 적용하지 않아도 된다.
+CREATE TABLE IF NOT EXISTS music_ask_jobs (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL,
+  question    TEXT    NOT NULL,
+  status      TEXT    NOT NULL DEFAULT 'pending',  -- pending | claimed | done | error
+  answer      TEXT,
+  error       TEXT,
+  model       TEXT,
+  created_at  TEXT    NOT NULL,
+  claimed_at  TEXT,
+  answered_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_music_ask_jobs_user
+  ON music_ask_jobs (user_id, status, id);
+
+-- 에이전트 브릿지 생존 표시 같은 작은 상태값.
+CREATE TABLE IF NOT EXISTS agent_state (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 -- ── 헬스정보 (건강검진 · 인바디 · 혈액검사) ───────────────────────────
 -- 자세한 설계는 migrations/010_health.sql 참고.
 --
