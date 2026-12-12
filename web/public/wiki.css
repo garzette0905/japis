@@ -94,29 +94,33 @@
 
 .wiki-where { font-size: 26px; line-height: 1.2; letter-spacing: -.6px; }
 
-.wiki-search { position: relative; display: flex; align-items: center; }
+.wiki-search { flex: 1 0 100%; order: 1; display: grid; gap: 5px; }
+.wiki-search label { font-size: 14px; font-weight: 700; color: var(--ink); }
+.wiki-search-field { position: relative; display: flex; align-items: center; }
 .wiki-search-ico {
   position: absolute; left: 10px;
   font-size: 12px; color: var(--ink-faint); pointer-events: none;
 }
 .wiki-search input {
-  width: 200px;
-  padding: 7px 28px 7px 30px;
+  width: 100%; min-height: 44px;
+  padding: 8px 40px 8px 34px;
   font-family: inherit; font-size: 14px;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid #ddd; border-radius: var(--r-full);
-  transition: width .14s ease, box-shadow .12s ease, border-color .12s ease;
+  border: 2px solid var(--ink-muted); border-radius: var(--r-input);
+  transition: outline-color .12s ease, border-color .12s ease;
 }
+.wiki-search input::placeholder { color: var(--ink-muted); opacity: 1; }
 .wiki-search input::-webkit-search-cancel-button { display: none; }
-.wiki-search input:focus { outline: none; width: 260px; border-color: var(--primary); box-shadow: var(--sh-1); }
+.wiki-search input:focus { border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 2px; }
 .wiki-search-x {
   position: absolute; right: 6px;
-  width: 20px; height: 20px;
+  width: 30px; height: 30px;
   display: grid; place-items: center;
   font-size: 11px; color: var(--ink-faint);
   background: none; border: none; border-radius: var(--r-full); cursor: pointer;
 }
+.wiki-search-x[hidden] { display: none; }
 .wiki-search-x:hover { background: var(--canvas-soft); color: var(--ink); }
 
 .wiki-select {
@@ -485,8 +489,6 @@ body.wiki-resizing .wiki-ed-body { cursor: nwse-resize; }
   .wiki-navitem, .wiki-folder-go { width: auto; border: 1px solid var(--hairline); }
   .wiki-side-head { padding: 0; }
   .wiki-where { font-size: 22px; }
-  .wiki-search { flex: 1 1 140px; }
-  .wiki-search input, .wiki-search input:focus { width: 100%; }
   .wiki-sheet { padding: var(--s-md); }
   .wiki-ed-title { font-size: 22px; }
   .wiki-list.is-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
@@ -555,10 +557,9 @@ body.wiki-resizing .wiki-ed-body { cursor: nwse-resize; }
 .wiki-folder-dialog-actions button { min-height: 42px; padding: 8px 18px; border: 1px solid #bdc7d8; border-radius: 8px; font: inherit; cursor: pointer; background: #fff; }
 .wiki-folder-dialog-actions button[type=submit] { background: #4775d8; color: #fff; border-color: #4775d8; }
 
-/* 아주 좁은 기기(360px 언저리) — 검색칸이 제목과 한 줄에 못 선다 */
+/* 아주 좁은 기기에서는 정렬과 보기 단추를 한 줄 더 내린다. */
 @media (max-width: 420px) {
   .wiki-bar-right { width: 100%; }
-  .wiki-search { flex: 1 1 100%; order: -1; }
   .wiki-where { font-size: 20px; }
 }
 
@@ -644,16 +645,6 @@ body.is-reordering .wiki-folder-grip { opacity: 1; }
 /* ---------- 위 줄: 검색 · 정렬 · 불러오기 ---------- */
 
 .wiki-where { font-weight: 700; letter-spacing: -.8px; text-transform: uppercase; }
-.wiki-search input {
-  border-radius: var(--r-input);
-  background: var(--canvas-soft);
-  border-color: transparent;
-}
-.wiki-search input:focus {
-  background: var(--canvas);
-  border-color: var(--ink);
-  box-shadow: 0 0 0 4px var(--canvas-soft);
-}
 .wiki-search-ico { display: flex; color: var(--ink-muted); }
 .wiki-search-ico .ico { width: 16px; height: 16px; }
 .wiki-search-x { border-radius: var(--r-full); }

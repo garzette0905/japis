@@ -41,6 +41,7 @@ const wiki = {
 
 let saveTimer = null;
 let searchTimer = null;
+let notesRequest = 0;
 let importing = false;
 
 const FOLDER_COLORS = ['sky', 'green', 'orange', 'purple', 'pink', 'teal', 'brown'];
@@ -48,6 +49,7 @@ const FOLDER_COLORS = ['sky', 'green', 'orange', 'purple', 'pink', 'teal', 'brow
 /** 다른 화면으로 넘어가기 전에 부른다(app.js 의 라우터가 부른다). 쓰다 만 것을 흘리지 않는다. */
 export function wikiLeaving() {
   clearTimeout(saveTimer);
+  clearTimeout(searchTimer);
   dropImage();
   if (wiki.editing && wiki.dirty) saveNote({ silent: true });
 }
@@ -103,8 +105,11 @@ async function loadOverview() {
 }
 
 async function loadNotes() {
+  clearTimeout(searchTimer);
   const list = el('wiki-list');
   if (!list) return;
+  const request = ++notesRequest;
+  const isCurrent = () => request === notesRequest && list.isConnected;
   const v = wiki.view;
   const qs = new URLSearchParams();
   if (v.q) qs.set('q', v.q);
@@ -115,8 +120,10 @@ async function loadNotes() {
 
   try {
     const r = await api('/api/wiki/notes?' + qs.toString());
+    if (!isCurrent()) return;
     wiki.notes = r.notes || [];
   } catch (e) {
+    if (!isCurrent()) return;
     if (e.code !== 'forbidden') toast(e.message);
     wiki.notes = [];
   }
@@ -249,13 +256,16 @@ function paintBar() {
           : ''
       }
     </div>
-    <div class="wiki-bar-right">
-      <div class="wiki-search">
+    <div class="wiki-search">
+      <label for="wiki-q">메모 검색</label>
+      <div class="wiki-search-field">
         <span class="wiki-search-ico" aria-hidden="true">${ico('search')}</span>
-        <input id="wiki-q" type="search" placeholder="메모 검색" value="${esc(v.q)}"
-               autocomplete="off" aria-label="메모 검색">
-        ${v.q ? `<button class="wiki-search-x" type="button" id="wiki-q-clear" aria-label="검색어 지우기">${ico('close')}</button>` : ''}
+        <input id="wiki-q" type="search" placeholder="제목, 본문, 태그 검색" value="${esc(v.q)}"
+               maxlength="100" autocomplete="off">
+        <button class="wiki-search-x" type="button" id="wiki-q-clear" aria-label="검색어 지우기"${v.q ? '' : ' hidden'}>${ico('close')}</button>
       </div>
+    </div>
+    <div class="wiki-bar-right">
       <select id="wiki-sort" class="wiki-select" aria-label="정렬">
         <option value="updated"${v.sort === 'updated' ? ' selected' : ''}>수정일 최신순</option>
         <option value="created"${v.sort === 'created' ? ' selected' : ''}>생성일 최신순</option>
@@ -276,27 +286,27 @@ function paintBar() {
     </div>`;
 
   const q = el('wiki-q');
-  q.addEventListener('input', () => {
-    // 글자를 칠 때마다 부르지 않는다 — 손이 멎고 0.25초 뒤에 한 번.
+  const clear = el('wiki-q-clear');
+  const updateSearch = () => {
+    const query = q.value.trim();
+    clear.hidden = !q.value;
+    if (query === v.q) return;
+    v.q = query;
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-      wiki.view.q = q.value.trim();
-      const keep = document.activeElement === q;
-      loadNotes().then(() => {
-        if (keep) {
-          const next = el('wiki-q');
-          if (next && next !== q) next.focus();
-        }
-      });
-    }, 250);
-  });
+    ++notesRequest;
+    wiki.notes = [];
+    el('wiki-list').innerHTML = '<div class="wiki-loading" role="status">메모를 불러오는 중…</div>';
+    searchTimer = setTimeout(loadNotes, 250);
+  };
+  q.addEventListener('input', updateSearch);
   q.addEventListener('search', () => {
-    wiki.view.q = q.value.trim();
+    updateSearch();
     loadNotes();
   });
-  el('wiki-q-clear')?.addEventListener('click', () => {
-    wiki.view.q = '';
-    paintBar();
+  clear.addEventListener('click', () => {
+    q.value = '';
+    updateSearch();
+    q.focus();
     loadNotes();
   });
   el('wiki-sort').addEventListener('change', (e) => {
@@ -352,7 +362,7 @@ function paintList() {
 
   const card = (n) => {
     const f = folderOf(n.folderId);
-    const body = (n.excerpt || '').slice(0, 420);
+    const body = n.matchExcerpt ?? (n.excerpt || '').slice(0, 420);
     return `<article class="wiki-card${n.starred ? ' is-star' : ''}" data-id="${n.id}" tabindex="0" role="button"
               aria-label="${esc(n.title || '제목 없는 메모')} 열기">
       <div class="wiki-card-body">
