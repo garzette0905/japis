@@ -70,7 +70,8 @@
   padding: 10px; resize: vertical; min-height: 140px;
 }
 .pl-bulk-in:focus { outline: none; border-color: var(--ink); }
-.pl-bulk-acts { display: flex; gap: 8px; }
+.pl-bulk-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pl-bulk-file { font-size: 13px; color: var(--ink-secondary); max-width: 100%; }
 .pl-bulk-result { font-size: 13px; color: var(--ink-secondary); }
 .pl-bulk-result ul { margin: 6px 0 0; padding-left: 18px; }
 .pl-bulk-result li { margin: 2px 0; overflow-wrap: anywhere; }

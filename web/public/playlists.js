@@ -436,6 +436,8 @@ function paintBulk() {
       <div class="pl-bulk-acts">
         <button class="btn-primary" type="submit" id="pl-bulk-apply">링크 채우기</button>
         <button class="btn-secondary" type="button" id="pl-bulk-close">닫기</button>
+        <input class="pl-bulk-file" type="file" id="pl-bulk-file" accept=".txt,text/plain"
+               aria-label="링크 목록 파일에서 불러오기" title="곡명 | 가수 | 주소 줄이 든 텍스트 파일을 불러옵니다">
       </div>
       <div class="pl-bulk-result" id="pl-bulk-result" role="status" hidden></div>
     </form>`;
@@ -443,6 +445,13 @@ function paintBulk() {
   el('pl-bulk-close').addEventListener('click', () => {
     pl.bulk = false;
     paintBulk();
+  });
+  // 파일로 만든 목록은 붙여넣기 대신 파일째 불러온다 — 긴 목록이 중간에 잘리지 않는다.
+  el('pl-bulk-file').addEventListener('change', async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    el('pl-bulk-in').value = await f.text();
+    toast('파일을 불러왔습니다. 링크 채우기를 누르세요.');
   });
   el('pl-bulk-form').addEventListener('submit', async (e) => {
     e.preventDefault();
